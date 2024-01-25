@@ -1,3 +1,7 @@
+//Adding database 
+using Microsoft.EntityFrameworkCore;
+using Flexify_backend.Models;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
