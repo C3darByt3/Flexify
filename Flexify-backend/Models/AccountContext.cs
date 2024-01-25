@@ -14,7 +14,7 @@ public class AccountContext : DbContext
     //Adding additional configuration
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        
+        //Implement method to provide options to database
     }
     
     
