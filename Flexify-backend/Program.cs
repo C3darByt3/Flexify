@@ -1,6 +1,7 @@
 //Adding database 
 using Microsoft.EntityFrameworkCore;
 using Flexify_backend.Models;
+using Flexify_backend.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,6 +9,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+
+//Adding database context
+builder.Services.AddDbContext<AccountContext>( opt =>
+    opt.UseInMemoryDatabase("Accounts"));
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
