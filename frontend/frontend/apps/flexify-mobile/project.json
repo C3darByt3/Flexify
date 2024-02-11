@@ -1,8 +1,0 @@
-{
-  "name": "flexify-mobile",
-  "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "apps/flexify-mobile/src",
-  "projectType": "application",
-  "targets": {},
-  "tags": []
-}
