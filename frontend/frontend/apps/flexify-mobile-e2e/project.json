@@ -1,0 +1,9 @@
+{
+  "name": "flexify-mobile-e2e",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/flexify-mobile-e2e/src",
+  "projectType": "application",
+  "targets": {},
+  "tags": [],
+  "implicitDependencies": ["flexify-mobile"]
+}
