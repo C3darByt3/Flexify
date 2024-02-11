@@ -6,13 +6,7 @@ export default function Native() {
   return (
     <View style={styles.container}>
       <Text style={styles.header}>Native</Text>
-      <Button
-        onClick={() => {
-          console.log("Pressed!");
-          alert("Pressed!");
-        }}
-        text="Boop"
-      />
+      <Button text="testing" />
       <StatusBar style="auto" />
     </View>
   );
