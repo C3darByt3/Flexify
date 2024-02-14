@@ -1,6 +1,6 @@
 .vscode
 node_modules
-
+.env
 
 # See http://help.github.com/ignore-files/ for more about ignoring files.
 
@@ -60,7 +60,10 @@ web-build/
 cache/
 
 
-apps/flexify-mobile-e2e/artifacts
+apps/flexify-mobile-e2e/artifacts\
+frontend/apps/native/ios/*
+frontend/apps/native/android/*
+
 
 ### NextJS ###
 # dependencies
@@ -97,3 +100,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+frontend/apps/native/ios/Podfile.lock
+frontend/apps/native/ios/Podfile.lock
+frontend/apps/native/android/app/src/main/AndroidManifest.xml
+frontend/apps/native/ios/native.xcodeproj/project.pbxproj

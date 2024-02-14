@@ -17,6 +17,9 @@ build
 # expo
 .expo
 
+frontend/apps/native/android
+frontend/apps/native/ios
+
 # misc
 .DS_Store
 *.pem
