@@ -1,13 +1,9 @@
 import { StyleSheet, Text, View } from "react-native";
-import { StatusBar } from "expo-status-bar";
-import { Button } from "@repo/ui";
 
-export default function Native() {
+export default function Page() {
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>Native</Text>
-      <Button text="testing" />
-      <StatusBar style="auto" />
+      <Text>Home Page</Text>
     </View>
   );
 }
@@ -15,13 +11,21 @@ export default function Native() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
     alignItems: "center",
-    justifyContent: "center",
+    padding: 24,
   },
-  header: {
+  main: {
+    flex: 1,
+    justifyContent: "center",
+    maxWidth: 960,
+    marginHorizontal: "auto",
+  },
+  title: {
+    fontSize: 64,
     fontWeight: "bold",
-    marginBottom: 20,
+  },
+  subtitle: {
     fontSize: 36,
+    color: "#38434D",
   },
 });

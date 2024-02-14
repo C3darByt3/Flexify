@@ -28,6 +28,7 @@
         <data android:scheme="com.ascentia.flexify"/>
         <data android:scheme="exp+native"/>
         <data android:scheme="exp+flexify"/>
+        <data android:scheme="flexify"/>
       </intent-filter>
     </activity>
     <activity android:name="com.facebook.react.devsupport.DevSettingsActivity" android:exported="false"/>
