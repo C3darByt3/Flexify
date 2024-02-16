@@ -1,4 +1,4 @@
-import { StatusBar, StyleSheet, Text, View, Button } from "react-native";
+import { StatusBar, StyleSheet, Text, View, Button, Platform, Pressable } from "react-native";
 import { ImageBackground } from "expo-image";
 import {Image} from 'expo-image';
 
@@ -12,10 +12,10 @@ export default function Page() {
 
         <View style={styles.buttonWrapper}>
           <View style={styles.buttonContainer}>
-            <Button title="Sign In"></Button>
+            <Pressable><Text>{"Sign In"}</Text></Pressable>
           </View>
           <View style={styles.buttonContainer}>
-            <Button title="Sign Up"></Button>
+            <Pressable ><Text>{"Sign Up"}</Text></Pressable>
           </View>
 
         </View>
@@ -55,6 +55,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     margin: 30,
     borderRadius: 12 ,
+    text: 'black',
     
   }
 });
