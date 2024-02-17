@@ -1,4 +1,4 @@
-import { StatusBar, StyleSheet, Text, View, Button, Platform, Pressable } from "react-native";
+import { , StyleSheet, Text, View, Pressable } from "react-native";
 import { ImageBackground } from "expo-image";
 import {Image} from 'expo-image';
 
