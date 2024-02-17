@@ -1,14 +1,17 @@
-import {Slot} from 'expo-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Text } from 'react-native';
+import { Pressable } from 'react-native';
+import { Link } from 'expo-router';
+import { Slot } from 'expo-router';
 
 //creating react query client
 const queryClient = new QueryClient();
 
 //Root component for the app
-export default function Page() {
+export default function RootLayout() {
   return (
-    <QueryClientProvider client={queryClient}>//
-      <Slot/>//Child routes will be rendered here
+    <QueryClientProvider client={queryClient}>
+      <Slot />
     </QueryClientProvider>
   );
 }
