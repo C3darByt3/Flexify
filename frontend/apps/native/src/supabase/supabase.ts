@@ -1,11 +1,11 @@
 //File to initialize supabase client and create a context for the client
 import "react-native-url-polyfill/auto";
-import { createClient } from "@supabase/supabase-js";
 import AsyncStorage from "@react-native-async-storage/async-storage"; //react native async storage
-import * as SecureStore from "expo-secure-store"; //expo secure store
+import { createClient } from "@supabase/supabase-js";
 import * as aesjs from "aes-js"; //handles encryption and decryption
+import * as SecureStore from "expo-secure-store"; //expo secure store
 import "react-native-get-random-values"; //polyfill for web crypto
-require("dotenv").config();
+//require("dotenv").config();
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_KEY;
@@ -75,3 +75,5 @@ const supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY, {
     detectSessionInUrl: false,
   },
 });
+
+export default supabaseClient;
