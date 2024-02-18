@@ -1,8 +1,5 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Text } from 'react-native';
-import { Pressable } from 'react-native';
-import { Link } from 'expo-router';
-import { Slot } from 'expo-router';
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Slot } from "expo-router";
 
 //creating react query client
 const queryClient = new QueryClient();

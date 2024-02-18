@@ -1,18 +1,18 @@
 //File to initialize supabase client and create a context for the client
-import 'react-native-url-polyfill/auto';
-import {createClient} from '@supabase/supabase-js';
-import AsyncStorage from '@react-native-async-storage/async-storage'; //react native async storage
-import * as SecureStore from 'expo-secure-store'; //expo secure store
-import * as aesjs from 'aes-js'; //handles encryption and decryption
-import 'react-native-get-random-values'; //polyfill for web crypto
-require('dotenv').config();
+import "react-native-url-polyfill/auto";
+import AsyncStorage from "@react-native-async-storage/async-storage"; //react native async storage
+import { createClient } from "@supabase/supabase-js";
+import * as aesjs from "aes-js"; //handles encryption and decryption
+import * as SecureStore from "expo-secure-store"; //expo secure store
+import "react-native-get-random-values"; //polyfill for web crypto
+//require("dotenv").config();
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_KEY;
 
 // Ensure that SUPABASE_URL and SUPABASE_KEY are defined
 if (!SUPABASE_URL || !SUPABASE_KEY) {
-  throw new Error('Supabase URL or Supabase Key is not defined.');
+  throw new Error("Supabase URL or Supabase Key is not defined.");
 }
 
 // As Expo's SecureStore does not support values larger than 2048
@@ -36,7 +36,10 @@ class LargeSecureStore {
       return encryptionKeyHex;
     }
 
-    const cipher = new aesjs.ModeOfOperation.ctr(aesjs.utils.hex.toBytes(encryptionKeyHex), new aesjs.Counter(1));
+    const cipher = new aesjs.ModeOfOperation.ctr(
+      aesjs.utils.hex.toBytes(encryptionKeyHex),
+      new aesjs.Counter(1)
+    );
     const decryptedBytes = cipher.decrypt(aesjs.utils.hex.toBytes(value));
 
     return aesjs.utils.utf8.fromBytes(decryptedBytes);
@@ -44,7 +47,9 @@ class LargeSecureStore {
 
   async getItem(key: string) {
     const encrypted = await AsyncStorage.getItem(key);
-    if (!encrypted) { return encrypted; }
+    if (!encrypted) {
+      return encrypted;
+    }
 
     return await this._decrypt(key, encrypted);
   }
@@ -71,3 +76,4 @@ const supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY, {
   },
 });
 
+export default supabaseClient;

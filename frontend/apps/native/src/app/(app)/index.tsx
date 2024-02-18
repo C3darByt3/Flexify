@@ -1,21 +1,22 @@
-import { StyleSheet, Text, View, Pressable } from 'react-native';
-import { ImageBackground } from 'expo-image';
-import { Image } from 'expo-image';
+import { StyleSheet, Text, View, Pressable } from "react-native";
+import { ImageBackground, Image } from "expo-image";
+
+//This page will be replaced eventually!
 
 export default function Page() {
   return (
     <ImageBackground
       style={styles.rootContainer}
-      source={require('../../assets/backgroundImage.png')}
+      source={require("../../../assets/backgroundImage.png")}
     >
       <Image
         style={styles.image}
-        source={require('../../assets/flexify-logo.png')}
+        source={require("../../../assets/flexify-logo.png")}
         contentFit="cover"
       />
       <View style={styles.container}>
-        <Text style={{ color: 'white', fontSize: 48, fontWeight: '800' }}>Flexify</Text>
-        <Text style={{ color: 'white', textAlign: 'center' }}>
+        <Text style={{ color: "white", fontSize: 48, fontWeight: "800" }}>Flexify</Text>
+        <Text style={{ color: "white", textAlign: "center" }}>
           Unlock your full potential with Flexify - the ultimate platform for personal growth and
           development.
         </Text>
@@ -39,18 +40,18 @@ export default function Page() {
 const styles = StyleSheet.create({
   rootContainer: {
     flex: 1,
-    alignItems: 'center',
+    alignItems: "center",
     paddingHorizontal: 26,
     paddingTop: 50,
   },
   container: {
     flex: 1,
-    alignItems: 'center',
+    alignItems: "center",
     gap: 20,
   },
   main: {
     flex: 1,
-    alignItems: 'center',
+    alignItems: "center",
   },
   image: {
     width: 200,
@@ -62,9 +63,9 @@ const styles = StyleSheet.create({
   buttonContainer: {
     paddingHorizontal: 25,
     paddingVertical: 10,
-    backgroundColor: 'white',
+    backgroundColor: "white",
     margin: 30,
     borderRadius: 12,
-    text: 'black',
+    text: "black",
   },
 });
