@@ -1,6 +1,5 @@
 import { StyleSheet, Text, View, Pressable } from "react-native";
-import { ImageBackground } from "expo-image";
-import { Image } from "expo-image";
+import { ImageBackground, Image } from "expo-image";
 
 //This page will be replaced eventually!
 

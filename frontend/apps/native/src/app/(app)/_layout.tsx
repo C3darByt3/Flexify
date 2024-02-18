@@ -8,14 +8,15 @@ import supabaseClient from "../../supabase/supabase";
 //if not, redirect to sign up page
 export default function AppLayout() {
   const [isLoading, setIsLoading] = useState(false);
+  const [isSignedIn, setIsSignedIn] = useState<boolean | null>(null);
 
   useEffect(() => {
-    setIsLoading(true);
     //function to fetch session from localstorage in mobile device
     //risky, but for now, we will use this method
     //(https://supabase.com/docs/reference/javascript/auth-getsession)
     const fetchSession = async () => {
       //fetching session from localstorage
+      setIsLoading(true);
       const { data, error } = await supabaseClient.auth.getSession();
 
       console.log(data);
@@ -23,8 +24,10 @@ export default function AppLayout() {
       if (error) console.log(error);
 
       //if no session, redirect to sign up page
-      if (!data.session) {
-        return <Redirect href="/sign-up" />;
+      if (data.session === null) {
+        setIsSignedIn(false);
+      } else {
+        setIsSignedIn(true);
       }
 
       setIsLoading(false);
@@ -36,10 +39,12 @@ export default function AppLayout() {
   if (isLoading) {
     return (
       <View>
-        <Text>Loading..</Text>
+        <Text>Loading...</Text>
       </View>
     );
   }
+
+  if (isSignedIn === false) return <Redirect href="/sign-up" />;
 
   //if not loading, display the app layout
   return <Slot />;

@@ -14,6 +14,7 @@ interface Actions {
   updatePassword: (password: State["password"]) => void;
 }
 
+//global account store
 export const useAccountStore = create<State & Actions>((set) => ({
   firstName: "",
   lastName: "",

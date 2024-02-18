@@ -1,3 +1,5 @@
+//Page will be merged with sign-in and sign-up pages(removing later)
+
 import React, { useState } from "react";
 import { Alert, StyleSheet, View, AppState } from "react-native";
 import supabaseClient from "../supabase/supabase";
