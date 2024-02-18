@@ -6,3 +6,17 @@ interface State {
   email: string;
   password: string;
 }
+
+interface Actions {
+  updateFirstName: (firstName: State["firstName"]) => void;
+  updateLastName: (lastName: State["lastName"]) => void;
+}
+
+export const useAccountStore = create<State & Actions>((set) => ({
+  firstName: "",
+  lastName: "",
+  email: "",
+  password: "",
+  updateFirstName: (firstName) => set(() => ({ firstName })),
+  updateLastName: (lastName) => set(() => ({ lastName })),
+}));
