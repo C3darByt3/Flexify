@@ -3,10 +3,9 @@ import { router, Link } from "expo-router";
 import { useState } from "react";
 import { AppState, Alert, Text, StyleSheet, View, Pressable, TextInput } from "react-native";
 
-import BackArrowSvg from "../components/BackArrowSvg";
-
-import supabaseClient from "../supabase/supabase";
-import { useAccountStore } from "../utils/AccountStore";
+import BackArrowSvg from "../../components/BackArrowSvg";
+import supabaseClient from "../../supabase/supabase";
+import { useAccountStore } from "../../utils/AccountStore";
 
 //Supabase will refresh the session automatically if the app is in the 'foreground'.
 AppState.addEventListener("change", (state) => {
@@ -103,17 +102,17 @@ export default function SignUp() {
 
     console.log("sign up page> ", data);
     setLoading(false);
-  };
 
-  const onBackBtnPress = () => {
+    //redirect to home page
     router.push("/");
   };
 
+  const onBackBtnPress = () => {
+    router.back();
+  };
+
   return (
-    <ImageBackground
-      style={styles.container}
-      source={require("../../assets/backgroundImage.png")}
-    >
+    <>
       <View style={styles.buttonContainer}>
         <Pressable
           style={styles.backButton}
@@ -151,7 +150,7 @@ export default function SignUp() {
         Already signed up?{" "}
         <Link
           style={{ color: "yellow" }}
-          href={"sign-in"}
+          href={"/auth/sign-in"}
         >
           Sign In
         </Link>
@@ -163,7 +162,7 @@ export default function SignUp() {
       >
         <Text style={{ fontSize: 14 }}>Create Account</Text>
       </Pressable>
-    </ImageBackground>
+    </>
   );
 }
 
@@ -196,7 +195,7 @@ const styles = StyleSheet.create({
   },
   headerText: {
     color: "white",
-    fontSize: 38,
+    fontSize: 40,
     fontWeight: "800",
     textAlign: "center",
     flexWrap: "wrap",

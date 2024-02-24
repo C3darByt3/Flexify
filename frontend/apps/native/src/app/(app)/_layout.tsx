@@ -44,7 +44,7 @@ export default function AppLayout() {
     );
   }
 
-  if (isSignedIn === false) return <Redirect href="/sign-up" />;
+  if (!isSignedIn) return <Redirect href="/auth" />;
 
   //if not loading, display the app layout
   return <Slot />;
