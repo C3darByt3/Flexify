@@ -1,41 +1,9 @@
 import { StyleSheet, Text, View, Pressable } from "react-native";
 import { ImageBackground, Image } from "expo-image";
+import React, { useEffect } from "react";
 
-//This page will be replaced eventually!
-
-export default function Page() {
-  return (
-    <ImageBackground
-      style={styles.rootContainer}
-      source={require("../../../assets/backgroundImage.png")}
-    >
-      <Image
-        style={styles.image}
-        source={require("../../../assets/flexify-logo.png")}
-        contentFit="cover"
-      />
-      <View style={styles.container}>
-        <Text style={{ color: "white", fontSize: 48, fontWeight: "800" }}>Flexify</Text>
-        <Text style={{ color: "white", textAlign: "center" }}>
-          Unlock your full potential with Flexify - the ultimate platform for personal growth and
-          development.
-        </Text>
-        <View style={styles.buttonWrapper}>
-          <View style={styles.buttonContainer}>
-            <Pressable>
-              <Text>Sign In</Text>
-            </Pressable>
-          </View>
-          <View style={styles.buttonContainer}>
-            <Pressable>
-              <Text>Sign up</Text>
-            </Pressable>
-          </View>
-        </View>
-      </View>
-    </ImageBackground>
-  );
-}
+//creating root page, WIP
+export default function Page() {}
 
 const styles = StyleSheet.create({
   rootContainer: {
