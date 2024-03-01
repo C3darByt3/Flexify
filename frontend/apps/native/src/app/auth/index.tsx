@@ -1,12 +1,10 @@
-import { ImageBackground, Image } from "expo-image";
+import { Image } from "expo-image";
 import { router } from "expo-router";
-import { StyleSheet, Text, View, Pressable } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
-//This page will be replaced eventually!
-
+//Authentication root page
 export default function Page() {
   const handleSignIn = () => {
-    console.log("Sign in");
     router.push("/auth/sign-in");
   };
 
@@ -29,14 +27,14 @@ export default function Page() {
         </Text>
         <View style={styles.buttonWrapper}>
           <View style={styles.buttonContainer}>
-            <Pressable onPress={handleSignIn}>
+            <TouchableOpacity onPress={handleSignIn}>
               <Text>Sign In</Text>
-            </Pressable>
+            </TouchableOpacity>
           </View>
           <View style={styles.buttonContainer}>
-            <Pressable onPress={handleSignUp}>
+            <TouchableOpacity onPress={handleSignUp}>
               <Text>Sign up</Text>
-            </Pressable>
+            </TouchableOpacity>
           </View>
         </View>
       </View>
@@ -68,8 +66,8 @@ const styles = StyleSheet.create({
     marginTop: 50,
   },
   buttonContainer: {
-    paddingHorizontal: 25,
-    paddingVertical: 10,
+    paddingHorizontal: 35,
+    paddingVertical: 15,
     backgroundColor: "white",
     margin: 30,
     borderRadius: 12,

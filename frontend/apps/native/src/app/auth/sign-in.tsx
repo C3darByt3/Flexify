@@ -1,14 +1,6 @@
-import { router, Link } from "expo-router";
-import React, { useState } from "react";
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  Pressable,
-  AppState,
-} from "react-native";
+import { Link, router } from "expo-router";
+import React from "react";
+import { AppState, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 
 import BackArrowSvg from "../../components/BackArrowSvg";
 import supabaseClient from "../../supabase/supabase";
@@ -42,8 +34,8 @@ const SignInPage: React.FC = () => {
   const handleSubmit = async () => {
     //auth logic
     const { data, error } = await supabaseClient.auth.signInWithPassword({
-      email: email,
-      password: password,
+      email,
+      password,
     });
     console.log(data);
 
@@ -60,12 +52,12 @@ const SignInPage: React.FC = () => {
   return (
     <>
       <View style={styles.buttonContainer}>
-        <Pressable
+        <TouchableOpacity
           style={styles.backButton}
           onPress={onBackBtnPress}
         >
           <BackArrowSvg />
-        </Pressable>
+        </TouchableOpacity>
       </View>
       <Text style={styles.title}>Sign In</Text>
       <TextInput
@@ -87,7 +79,7 @@ const SignInPage: React.FC = () => {
         Already signed up?{" "}
         <Link
           style={{ color: "yellow" }}
-          href={"/auth/sign-up"}
+          href="/auth/sign-up"
         >
           Sign In
         </Link>

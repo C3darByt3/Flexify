@@ -1,7 +1,15 @@
-import { ImageBackground } from "expo-image";
-import { router, Link } from "expo-router";
+import { Link, router } from "expo-router";
 import { useState } from "react";
-import { AppState, Alert, Text, StyleSheet, View, Pressable, TextInput } from "react-native";
+import {
+  Alert,
+  AppState,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 import BackArrowSvg from "../../components/BackArrowSvg";
 import supabaseClient from "../../supabase/supabase";
@@ -59,7 +67,7 @@ const AccountInput = ({
               onChangeText={(text) => updatePasswordInput(text)}
               placeholder="confirm password"
               autoCapitalize="none"
-              secureTextEntry={true}
+              secureTextEntry
               passwordRules="required: lower; required: upper; required: digit; required: [-]; minlength: 8;"
             />
           </View>
@@ -114,12 +122,12 @@ export default function SignUp() {
   return (
     <>
       <View style={styles.buttonContainer}>
-        <Pressable
+        <TouchableOpacity
           style={styles.backButton}
           onPress={onBackBtnPress}
         >
           <BackArrowSvg />
-        </Pressable>
+        </TouchableOpacity>
       </View>
       <View style={styles.header}>
         <Text
@@ -150,7 +158,7 @@ export default function SignUp() {
         Already signed up?{" "}
         <Link
           style={{ color: "yellow" }}
-          href={"/auth/sign-in"}
+          href="/auth/sign-in"
         >
           Sign In
         </Link>
