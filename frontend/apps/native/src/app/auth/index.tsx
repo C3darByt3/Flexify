@@ -28,12 +28,12 @@ export default function Page() {
         <View style={styles.buttonWrapper}>
           <View style={styles.buttonContainer}>
             <TouchableOpacity onPress={handleSignIn}>
-              <Text>Sign In</Text>
+              <Text style={styles.buttonText}>Sign In</Text>
             </TouchableOpacity>
           </View>
           <View style={styles.buttonContainer}>
             <TouchableOpacity onPress={handleSignUp}>
-              <Text>Sign up</Text>
+              <Text style={styles.buttonText}>Sign up</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -66,11 +66,14 @@ const styles = StyleSheet.create({
     marginTop: 50,
   },
   buttonContainer: {
-    paddingHorizontal: 35,
-    paddingVertical: 15,
+    paddingHorizontal: 38,
+    paddingVertical: 16,
     backgroundColor: "white",
     margin: 30,
     borderRadius: 12,
     text: "black",
+  },
+  buttonText: {
+    fontSize: 16,
   },
 });

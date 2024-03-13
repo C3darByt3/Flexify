@@ -1,10 +1,10 @@
 import { Link, router } from "expo-router";
-import React from "react";
-import { AppState, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { AppState, StyleSheet, Text, TextInput, TouchableOpacity, View, Image } from "react-native";
 
-import BackArrowSvg from "../../components/BackArrowSvg";
+import BackButton from "../../components/BackBtn";
 import supabaseClient from "../../supabase/supabase";
 import { useAccountStore } from "../../utils/AccountStore";
+import { useState } from "react";
 
 //Supabase will refresh the session automatically if the app is in the 'foreground'.
 AppState.addEventListener("change", (state) => {
@@ -23,6 +23,8 @@ const SignInPage: React.FC = () => {
   const password = useAccountStore((state) => state.password);
   const updatePassword = useAccountStore((state) => state.updatePassword);
 
+  const [error, setError] = useState(false);
+
   const handleEmailChange = (input: string) => {
     updateEmail(input);
   };
@@ -38,27 +40,23 @@ const SignInPage: React.FC = () => {
       password,
     });
     console.log(data);
+    console.log(data.user);
 
-    //redirect to home page
-    if (data) {
+    //checking if the user is authenticated
+    if (data.session === null) {
+      console.log("Invalid email or password");
+      setError(true);
+    } else if (data.session !== null) {
+      console.log("User is authenticated");
+      setError(false);
       router.push("/");
     }
   };
 
-  const onBackBtnPress = () => {
-    router.back();
-  };
-
   return (
     <>
-      <View style={styles.buttonContainer}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={onBackBtnPress}
-        >
-          <BackArrowSvg />
-        </TouchableOpacity>
-      </View>
+      {/*TODO: refactor the CSS of this button later*/}
+      <BackButton />
       <Text style={styles.title}>Sign In</Text>
       <TextInput
         style={styles.input}
@@ -68,40 +66,44 @@ const SignInPage: React.FC = () => {
         keyboardType="email-address"
         autoCapitalize="none"
       />
-      <TextInput
-        style={styles.input}
-        placeholder="Password"
-        value={password}
-        onChangeText={(text) => handlePasswordChange(text)}
-        secureTextEntry
-      />
-      <Text style={{ color: "white" }}>
-        Already signed up?{" "}
+      <View style={styles.passwordInputWrapper}>
+        <TextInput
+          style={styles.input}
+          placeholder="Password"
+          value={password}
+          onChangeText={(text) => handlePasswordChange(text)}
+          secureTextEntry
+        />
+        {error && <Text>Email or password is incorrect.</Text>}
+      </View>
+      <Text style={{ color: "white", marginBottom: "15%" }}>
+        Don't have an account?{" "}
         <Link
           style={{ color: "yellow" }}
           href="/auth/sign-up"
         >
-          Sign In
+          Sign Up
         </Link>
       </Text>
-
       <TouchableOpacity
-        style={styles.button}
+        style={styles.buttonContainer}
         onPress={handleSubmit}
       >
         <Text style={styles.buttonText}>Sign In</Text>
       </TouchableOpacity>
       <TouchableOpacity
-        style={styles.button}
+        style={styles.buttonProviderContainer}
         onPress={() => console.log("Sign In with Google")}
       >
         <Text style={styles.buttonText}>Sign In with Google</Text>
+        <Image source={require("../../../assets/devicon_google.png")} />
       </TouchableOpacity>
       <TouchableOpacity
-        style={styles.button}
+        style={styles.buttonProviderContainer}
         onPress={() => console.log("Sign In with Apple")}
       >
         <Text style={styles.buttonText}>Sign In with Apple</Text>
+        <Image source={require("../../../assets/bi_apple2.png")} />
       </TouchableOpacity>
     </>
   );
@@ -112,50 +114,50 @@ const styles = StyleSheet.create({
     fontSize: 40,
     alignContent: "flex-start",
     fontStyle: "normal",
-    marginBottom: 20,
+    marginTop: 20,
+    marginBottom: 35,
     color: "white",
     fontWeight: "800",
   },
   input: {
     width: "80%",
     height: 40,
-    borderColor: "white",
-    borderWidth: 3.5,
-    marginBottom: 30,
-    padding: 8,
-    backgroundColor: "transparent",
+    borderColor: "black",
+    borderWidth: 1,
+    marginVertical: 20,
+    padding: 10,
+    backgroundColor: "white",
     textDecorationColor: "white",
-    color: "white",
-    borderRadius: 12.5,
+    color: "black",
+    borderRadius: 6,
+    alignSelf: "center",
   },
-  button: {
+  buttonProviderContainer: {
     backgroundColor: "white",
     padding: 15,
-    borderRadius: 12.5,
-    marginTop: 10,
-    marginBottom: 30,
-    width: "65%",
+    borderRadius: 7,
+    marginVertical: 25,
+    width: "60%",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  buttonContainer: {
+    backgroundColor: "white",
+    padding: 15,
+    borderRadius: 7,
+    marginVertical: 25,
+    width: "60%",
+    alignItems: "center",
   },
   buttonText: {
     color: "black",
-
-    fontFamily: "Poppins",
-    fontSize: 16,
     textAlign: "center",
   },
-  backButton: {
-    backgroundColor: "white",
-    width: 45,
-    height: 45,
-    borderRadius: 15,
-    padding: 3,
-  },
-  buttonContainer: {
-    flexDirection: "row",
-    justifyContent: "flex-start",
+  passwordInputWrapper: {
+    flexDirection: "column",
     width: "100%",
-    paddingHorizontal: 20,
-    paddingVertical: 10,
+    alignItems: "center",
   },
 });
 

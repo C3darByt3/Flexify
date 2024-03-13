@@ -12,6 +12,7 @@ import {
 } from "react-native";
 
 import BackArrowSvg from "../../components/BackArrowSvg";
+import BackButton from "../../components/BackBtn";
 import supabaseClient from "../../supabase/supabase";
 import { useAccountStore } from "../../utils/AccountStore";
 
@@ -25,7 +26,6 @@ AppState.addEventListener("change", (state) => {
 });
 
 //moving component to components folder after implementing
-
 const AccountInput = ({
   inputType,
   input,
@@ -77,7 +77,6 @@ const AccountInput = ({
   );
 };
 
-//page WIP
 //Page to sign up
 export default function SignUp() {
   const [loading, setLoading] = useState(false);
@@ -106,29 +105,19 @@ export default function SignUp() {
     if (error) Alert.alert(error.message);
 
     //if no session, display message to check email for verification link
-    if (!data) Alert.alert("Check email for verification link, jit");
+    //if (!data) Alert.alert("Check email for verification link, jit");
 
     console.log("sign up page> ", data);
     setLoading(false);
 
-    //redirect to home page
-    router.push("/");
-  };
-
-  const onBackBtnPress = () => {
-    router.back();
+    if (data.user) {
+      router.push("/");
+    }
   };
 
   return (
     <>
-      <View style={styles.buttonContainer}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={onBackBtnPress}
-        >
-          <BackArrowSvg />
-        </TouchableOpacity>
-      </View>
+      <BackButton />
       <View style={styles.header}>
         <Text
           numberOfLines={2}
@@ -181,25 +170,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 26,
     paddingTop: 50,
   },
-  backButton: {
-    backgroundColor: "white",
-    width: 45,
-    height: 45,
-    borderRadius: 15,
-    padding: 3,
-  },
-  buttonContainer: {
-    flexDirection: "row",
-    justifyContent: "flex-start",
-    width: "100%",
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-  },
   header: {
     width: "100%",
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "center",
+    marginTop: 20,
+    marginBottom: 30,
   },
   headerText: {
     color: "white",
@@ -209,17 +186,18 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
   },
   inputWrapper: {
-    minWidth: "80%",
+    width: "80%",
     marginVertical: 10,
   },
   inputText: {
     color: "black",
-    fontSize: 20,
     height: 40,
     margin: 12,
     padding: 10,
     backgroundColor: "white",
     borderRadius: 6,
+    borderColor: "black",
+    borderWidth: 1,
   },
   signUpBtn: {
     paddingHorizontal: 24,
