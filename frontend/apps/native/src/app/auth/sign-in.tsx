@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
     padding: 15,
     borderRadius: 7,
     marginVertical: 25,
-    width: "60%",
+    width: "55%",
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
     padding: 15,
     borderRadius: 7,
     marginVertical: 25,
-    width: "60%",
+    width: "55%",
     alignItems: "center",
   },
   buttonText: {

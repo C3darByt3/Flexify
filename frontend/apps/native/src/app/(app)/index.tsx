@@ -13,15 +13,16 @@ export default function Page() {
       const {
         data: { user },
       } = await supabaseClient.auth.getUser();
+      console.log("user is: ", user);
     };
     const signOut = async () => {
       console.log("Signing out");
       await supabaseClient.auth.signOut();
     };
-    signOut();
+    fetchUser();
   }, []);
 
-  return <Redirect href="/user1" />;
+  return <Redirect href="/user/user1" />;
 }
 
 const styles = StyleSheet.create({

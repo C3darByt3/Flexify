@@ -1,15 +1,6 @@
 import { Link, router } from "expo-router";
 import { useState } from "react";
-import {
-  Alert,
-  AppState,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Alert, AppState, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import BackArrowSvg from "../../components/BackArrowSvg";
 import BackButton from "../../components/BackBtn";
@@ -93,25 +84,45 @@ export default function SignUp() {
 
   const [currPassword, setCurrPassword] = useState("");
 
+  //function to check if password is valid
+  const isPasswordValid = () => {
+    if (password === currPassword) {
+      return true;
+    }
+    return false;
+  };
+
   //asynchrounous function to sign in with email
   const signUpWithEmail = async () => {
     setLoading(true);
-    const { data, error } = await supabaseClient.auth.signUp({
-      email,
-      password,
-    });
 
-    //if error, display error message
-    if (error) Alert.alert(error.message);
+    if (!isPasswordValid()) {
+      Alert.alert("Passwords must match");
+      setLoading(false);
+    }
+    if (password.length === 0 || currPassword.length === 0) {
+      Alert.alert("Password cannot be empty");
+      setLoading(false);
+    } else {
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+      });
 
-    //if no session, display message to check email for verification link
-    //if (!data) Alert.alert("Check email for verification link, jit");
+      //if error, display error message
+      if (error) Alert.alert(error.message);
 
-    console.log("sign up page> ", data);
-    setLoading(false);
+      //if no session, display message to check email for verification link
+      //if (!data) Alert.alert("Check email for verification link, jit");
 
-    if (data.user) {
-      router.push("/");
+      console.log("sign up page> ", data);
+      setLoading(false);
+
+      //if login is valid, redirecting to home page
+      Alert.alert("Make sure to check your email for a verification link");
+      if (data.user) {
+        router.push("/");
+      }
     }
   };
 
