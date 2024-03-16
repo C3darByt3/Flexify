@@ -1,22 +1,21 @@
-import { ImageBackground, StyleSheet } from "react-native";
+import { ImageBackground, StyleSheet, View } from "react-native";
 import { Slot } from "expo-router";
 
 export default function Layout() {
   return (
-    <ImageBackground
-      style={styles.container}
-      source={require("../../../assets/backgroundImage.png")}
-    >
+    <View style={styles.container}>
       <Slot />
-    </ImageBackground>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    display: "flex",
+    flexDirection: "column",
     alignItems: "center",
-    paddingHorizontal: 26,
+    paddingHorizontal: 28,
     paddingTop: 60,
+    height: "100%",
   },
 });
