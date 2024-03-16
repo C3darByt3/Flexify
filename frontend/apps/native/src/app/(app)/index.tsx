@@ -1,9 +1,29 @@
-import { StyleSheet, Text, View, Pressable } from "react-native";
-import { ImageBackground, Image } from "expo-image";
-import React, { useEffect } from "react";
+import { Redirect } from "expo-router";
+import { useEffect } from "react";
+import { StyleSheet } from "react-native";
+
+import supabaseClient from "../../supabase/supabase";
 
 //creating root page, WIP
-export default function Page() {}
+export default function Page() {
+  //const session = supabaseClient.auth.getUser();
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const {
+        data: { user },
+      } = await supabaseClient.auth.getUser();
+      console.log("user is: ", user);
+    };
+    const signOut = async () => {
+      console.log("Signing out");
+      await supabaseClient.auth.signOut();
+    };
+    fetchUser();
+  }, []);
+
+  return <Redirect href="/user/user1" />;
+}
 
 const styles = StyleSheet.create({
   rootContainer: {

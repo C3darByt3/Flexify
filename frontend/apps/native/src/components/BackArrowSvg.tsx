@@ -4,7 +4,8 @@ import Svg, { Path, SvgProps } from "react-native-svg";
 const BackArrowSvg = (props: SvgProps) => (
   <Svg
     xmlns="http://www.w3.org/2000/svg"
-    stroke="#000"
+    fill={"none"}
+    stroke="black"
     strokeWidth={1.5}
     className="w-6 h-6"
     viewBox="0 0 24 24"
@@ -13,7 +14,7 @@ const BackArrowSvg = (props: SvgProps) => (
     <Path
       strokeLinecap="round"
       strokeLinejoin="round"
-      d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"
+      d="M15.75 19.5 8.25 12l7.5-7.5"
     />
   </Svg>
 );

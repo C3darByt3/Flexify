@@ -1,9 +1,9 @@
-import { ImageBackground } from "expo-image";
-import { router, Link } from "expo-router";
+import { Link, router } from "expo-router";
 import { useState } from "react";
-import { AppState, Alert, Text, StyleSheet, View, Pressable, TextInput } from "react-native";
+import { Alert, AppState, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import BackArrowSvg from "../../components/BackArrowSvg";
+import BackButton from "../../components/BackBtn";
 import supabaseClient from "../../supabase/supabase";
 import { useAccountStore } from "../../utils/AccountStore";
 
@@ -17,7 +17,6 @@ AppState.addEventListener("change", (state) => {
 });
 
 //moving component to components folder after implementing
-
 const AccountInput = ({
   inputType,
   input,
@@ -59,7 +58,7 @@ const AccountInput = ({
               onChangeText={(text) => updatePasswordInput(text)}
               placeholder="confirm password"
               autoCapitalize="none"
-              secureTextEntry={true}
+              secureTextEntry
               passwordRules="required: lower; required: upper; required: digit; required: [-]; minlength: 8;"
             />
           </View>
@@ -69,7 +68,6 @@ const AccountInput = ({
   );
 };
 
-//page WIP
 //Page to sign up
 export default function SignUp() {
   const [loading, setLoading] = useState(false);
@@ -86,41 +84,51 @@ export default function SignUp() {
 
   const [currPassword, setCurrPassword] = useState("");
 
+  //function to check if password is valid
+  const isPasswordValid = () => {
+    if (password === currPassword) {
+      return true;
+    }
+    return false;
+  };
+
   //asynchrounous function to sign in with email
   const signUpWithEmail = async () => {
     setLoading(true);
-    const { data, error } = await supabaseClient.auth.signUp({
-      email,
-      password,
-    });
 
-    //if error, display error message
-    if (error) Alert.alert(error.message);
+    if (!isPasswordValid()) {
+      Alert.alert("Passwords must match");
+      setLoading(false);
+    }
+    if (password.length === 0 || currPassword.length === 0) {
+      Alert.alert("Password cannot be empty");
+      setLoading(false);
+    } else {
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+      });
 
-    //if no session, display message to check email for verification link
-    if (!data) Alert.alert("Check email for verification link, jit");
+      //if error, display error message
+      if (error) Alert.alert(error.message);
 
-    console.log("sign up page> ", data);
-    setLoading(false);
+      //if no session, display message to check email for verification link
+      //if (!data) Alert.alert("Check email for verification link, jit");
 
-    //redirect to home page
-    router.push("/");
-  };
+      console.log("sign up page> ", data);
+      setLoading(false);
 
-  const onBackBtnPress = () => {
-    router.back();
+      //if login is valid, redirecting to home page
+      Alert.alert("Make sure to check your email for a verification link");
+      if (data.user) {
+        router.push("/");
+      }
+    }
   };
 
   return (
     <>
-      <View style={styles.buttonContainer}>
-        <Pressable
-          style={styles.backButton}
-          onPress={onBackBtnPress}
-        >
-          <BackArrowSvg />
-        </Pressable>
-      </View>
+      <BackButton />
       <View style={styles.header}>
         <Text
           numberOfLines={2}
@@ -150,7 +158,7 @@ export default function SignUp() {
         Already signed up?{" "}
         <Link
           style={{ color: "yellow" }}
-          href={"/auth/sign-in"}
+          href="/auth/sign-in"
         >
           Sign In
         </Link>
@@ -173,25 +181,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 26,
     paddingTop: 50,
   },
-  backButton: {
-    backgroundColor: "white",
-    width: 45,
-    height: 45,
-    borderRadius: 15,
-    padding: 3,
-  },
-  buttonContainer: {
-    flexDirection: "row",
-    justifyContent: "flex-start",
-    width: "100%",
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-  },
   header: {
     width: "100%",
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "center",
+    marginTop: 20,
+    marginBottom: 30,
   },
   headerText: {
     color: "white",
@@ -201,17 +197,18 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
   },
   inputWrapper: {
-    minWidth: "80%",
+    width: "80%",
     marginVertical: 10,
   },
   inputText: {
     color: "black",
-    fontSize: 20,
     height: 40,
     margin: 12,
     padding: 10,
     backgroundColor: "white",
     borderRadius: 6,
+    borderColor: "black",
+    borderWidth: 1,
   },
   signUpBtn: {
     paddingHorizontal: 24,

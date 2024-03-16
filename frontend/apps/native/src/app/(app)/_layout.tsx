@@ -1,6 +1,6 @@
 import { Redirect, Slot } from "expo-router";
-import { useState, useEffect } from "react";
-import { View, Text } from "react-native";
+import { useEffect, useState } from "react";
+import { Text, View } from "react-native";
 
 import supabaseClient from "../../supabase/supabase";
 
