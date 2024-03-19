@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
   },
   inputWrapper: {
     width: "80%",
-    marginVertical: 10,
+    marginVertical: 3,
   },
   inputText: {
     color: "black",

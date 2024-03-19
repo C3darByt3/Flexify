@@ -1,5 +1,5 @@
 import { Stack, Slot, router } from "expo-router";
-import { Modal, View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { Modal, View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
 export default function Page() {
   console.log("Create account page");
   const handleSignUp = () => {
@@ -21,22 +21,35 @@ export default function Page() {
         <Text style={styles.headerText}>Welcome to </Text>
         <Text style={styles.headerTextSpecial}>Flexify</Text>
       </View>
-      <Text style={{ alignSelf: "center", flex: 1, paddingTop: 25 }}>
+      <Text style={{ alignSelf: "center", flex: 0, paddingVertical: 10, marginVertical: "10%" }}>
         Your data will be kept in our robust servers.
       </Text>
       <View
-        style={{ flex: 1, alignItems: "center", justifyContent: "space-evenly", paddingBottom: 20 }}
+        style={{
+          flex: 0,
+          alignItems: "center",
+          justifyContent: "space-evenly",
+          paddingBottom: 20,
+          gap: 20,
+        }}
       >
         <TouchableOpacity
           style={styles.buttonWrapper}
           onPress={handleSignUp}
         >
+          <Image
+            source={require("../../../../assets/ic_baseline-email.png")}
+            height={24}
+            width={24}
+          />
           <Text style={styles.buttonText}>Sign up with email</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.appleButtonWrapper}>
+          <Image source={require("../../../../assets/bi_apple.png")} />
           <Text style={styles.providerButtonText}>Continue With Apple</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.googleButtonWrapper}>
+          <Image source={require("../../../../assets/devicon_google.png")} />
           <Text style={styles.providerButtonText}>Continue With Google</Text>
         </TouchableOpacity>
       </View>
@@ -73,7 +86,7 @@ const styles = StyleSheet.create({
   buttonWrapper: {
     display: "flex",
     width: 235,
-    height: 55,
+    height: 45,
     padding: 10,
     flexDirection: "row",
     justifyContent: "center",
@@ -82,6 +95,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#F76E6E",
 
     flex: 0,
+    gap: 10,
   },
   buttonText: {
     color: "#000",
@@ -90,7 +104,7 @@ const styles = StyleSheet.create({
   appleButtonWrapper: {
     display: "flex",
     width: 235,
-    height: 55,
+    height: 45,
     padding: 10,
     flexDirection: "row",
     justifyContent: "center",
@@ -99,11 +113,12 @@ const styles = StyleSheet.create({
     backgroundColor: "black",
 
     flex: 0,
+    gap: 10,
   },
   googleButtonWrapper: {
     display: "flex",
     width: 235,
-    height: 55,
+    height: 45,
     padding: 10,
     flexDirection: "row",
     justifyContent: "center",
@@ -112,6 +127,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#39ACFF",
 
     flex: 0,
+    gap: 10,
   },
   providerButtonText: {
     color: "white",
