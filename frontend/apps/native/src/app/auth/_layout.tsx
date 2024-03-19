@@ -14,8 +14,5 @@ const styles = StyleSheet.create({
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
-    paddingHorizontal: 28,
-    paddingTop: 60,
-    height: "100%",
   },
 });

@@ -4,7 +4,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 //Authentication root page
 export default function Page() {
   const handleSignUp = () => {
-    router.push("/auth/sign-up");
+    router.push("/auth/create-account");
   };
 
   return (
@@ -38,7 +38,8 @@ export default function Page() {
 const styles = StyleSheet.create({
   rootContainer: {
     alignItems: "center",
-    paddingTop: 15,
+    paddingTop: 75,
+    paddingHorizontal: 28,
     height: "100%",
   },
   container: {
