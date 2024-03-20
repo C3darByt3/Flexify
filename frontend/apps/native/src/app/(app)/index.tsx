@@ -1,20 +1,29 @@
-import { Redirect } from "expo-router";
-import { useEffect } from "react";
-import { StyleSheet } from "react-native";
+import { Redirect, router } from "expo-router";
+import { useEffect, useState } from "react";
+import { StyleSheet, View, Text } from "react-native";
 
 import supabaseClient from "../../supabase/supabase";
 
 //creating root page, WIP
 export default function Page() {
+  console.log("mounting app index page");
   //const session = supabaseClient.auth.getUser();
+  const [user, setUser] = useState(null);
+
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    //setLoading(true);
+
     const fetchUser = async () => {
-      const {
-        data: { user },
-      } = await supabaseClient.auth.getUser();
-      console.log("user is: ", user);
+      const getUser = (await supabaseClient.auth.getSession()).data.session?.user;
+      console.log("user is: ", getUser);
+
+      if (getUser) {
+        setUser(getUser);
+      }
     };
+    //testing sign out functionality, removing later.
     const signOut = async () => {
       console.log("Signing out");
       await supabaseClient.auth.signOut();
@@ -22,7 +31,7 @@ export default function Page() {
     fetchUser();
   }, []);
 
-  return <Redirect href="/user/user1" />;
+  if (user) return <Redirect href={`/user/${user.id}`} />;
 }
 
 const styles = StyleSheet.create({
