@@ -31,7 +31,7 @@ export default function Page() {
     fetchUser();
   }, []);
 
-  if (user) return <Redirect href={`/user/${user.id}`} />;
+  if (user) return <Redirect href={`/user/`} />;
 }
 
 const styles = StyleSheet.create({
