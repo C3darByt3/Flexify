@@ -5,6 +5,7 @@ import BackButton from "../../components/BackBtn";
 import supabaseClient from "../../supabase/supabase";
 import { useAccountStore } from "../../utils/AccountStore";
 import { useState } from "react";
+import LoadingIndicator from "../../components/LoadingIndicator";
 
 //Supabase will refresh the session automatically if the app is in the 'foreground'.
 AppState.addEventListener("change", (state) => {
@@ -24,6 +25,7 @@ const SignInPage: React.FC = () => {
   const updatePassword = useAccountStore((state) => state.updatePassword);
 
   const [error, setError] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const handleEmailChange = (input: string) => {
     updateEmail(input);
@@ -35,6 +37,7 @@ const SignInPage: React.FC = () => {
 
   const handleSubmit = async () => {
     //auth logic
+    setLoading(true);
     const { data, error } = await supabaseClient.auth.signInWithPassword({
       email,
       password,
@@ -46,12 +49,22 @@ const SignInPage: React.FC = () => {
     if (data.session === null) {
       console.log("Invalid email or password");
       setError(true);
+      setLoading(false);
     } else if (data.session !== null) {
       console.log("User is authenticated");
       setError(false);
+      setLoading(false);
       router.push("/");
     }
   };
+
+  if (loading) {
+    return (
+      <View style={styles.rootContainer}>
+        <LoadingIndicator />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.rootContainer}>
@@ -65,7 +78,7 @@ const SignInPage: React.FC = () => {
         </Text>
       </View>
 
-      <View style={{ flex: 1.5, justifyContent: "center", alignItems: "center" }}>
+      <View style={{ justifyContent: "center", alignItems: "center" }}>
         <View style={styles.inputWrapper}>
           <Text style={{ marginLeft: 12, color: "black" }}>Email</Text>
           <TextInput
@@ -103,7 +116,11 @@ const SignInPage: React.FC = () => {
         </Text>
       </View>
       <View
-        style={{ flex: 1, alignItems: "center", justifyContent: "space-evenly", paddingBottom: 20 }}
+        style={{
+          alignItems: "center",
+          justifyContent: "space-evenly",
+          gap: 15,
+        }}
       >
         <TouchableOpacity
           style={styles.buttonWrapper}

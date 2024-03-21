@@ -1,6 +1,7 @@
 import { Link, router, Stack } from "expo-router";
 import { useState } from "react";
 import { Alert, AppState, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import LoadingIndicator from "../../../components/LoadingIndicator";
 
 import supabaseClient from "../../../supabase/supabase";
 import { useAccountStore } from "../../../utils/AccountStore";
@@ -93,7 +94,7 @@ export default function SignUp() {
   //asynchrounous function to sign in with email
   const signUpWithEmail = async () => {
     setLoading(true);
-
+    console.log("sign up page: loading");
     if (!isPasswordValid()) {
       Alert.alert("Passwords must match");
       setLoading(false);
@@ -101,6 +102,7 @@ export default function SignUp() {
     if (password.length === 0 || currPassword.length === 0) {
       Alert.alert("Password cannot be empty");
       setLoading(false);
+      console.log("sign up page: not loading");
     } else {
       const { data, error } = await supabaseClient.auth.signUp({
         email,
@@ -115,14 +117,16 @@ export default function SignUp() {
 
       console.log("sign up page> ", data);
       setLoading(false);
-
+      console.log("sign up page: not loading");
       //if login is valid, redirecting to home page
-      Alert.alert("Make sure to check your email for a verification link");
+      //Alert.alert("Make sure to check your email for a verification link");
       if (data.user) {
         router.push("/");
       }
     }
   };
+
+  if (loading) return <LoadingIndicator />;
 
   return (
     <View style={styles.rootContainer}>
