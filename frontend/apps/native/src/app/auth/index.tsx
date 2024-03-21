@@ -13,7 +13,7 @@ export default function Page() {
         <Text style={styles.headerText}>Welcome to</Text>
         <Text style={styles.headerTextSpecial}>Flexify</Text>
       </View>
-      <View style={{ height: "70%" }}>
+      <View style={{ height: "68%" }}>
         <Text style={styles.subText}>
           Unlock your full potential with Flexify - the ultimate platform for personal growth and
           development.
@@ -25,7 +25,7 @@ export default function Page() {
       >
         <Text style={styles.buttonText}>Get Started</Text>
       </TouchableOpacity>
-      <View style={{ flexDirection: "row" }}>
+      <View style={{ flexDirection: "row", marginTop: 6 }}>
         <Text>Already have an account? </Text>
         <Text style={{ color: "#0C9300" }}>
           <Link href={"/auth/sign-in"}>Sign In</Link>
