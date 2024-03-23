@@ -4,7 +4,7 @@ import { Alert, AppState, Pressable, StyleSheet, Text, TextInput, View } from "r
 import LoadingIndicator from "../../../components/LoadingIndicator";
 
 import supabaseClient from "../../../supabase/supabase";
-import { useAccountStore } from "../../../utils/AccountStore";
+import { useAccountStore } from "../../../utils/accountStore";
 import { TouchableOpacity } from "react-native-gesture-handler";
 //Supabase will refresh the session automatically if the app is in the 'foreground'.
 AppState.addEventListener("change", (state) => {
@@ -107,6 +107,11 @@ export default function SignUp() {
       const { data, error } = await supabaseClient.auth.signUp({
         email,
         password,
+        options: {
+          data: {
+            full_name: name,
+          },
+        },
       });
 
       //if error, display error message

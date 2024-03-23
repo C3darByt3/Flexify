@@ -3,7 +3,8 @@ import { AppState, StyleSheet, Text, TextInput, TouchableOpacity, View, Image } 
 
 import BackButton from "../../components/BackBtn";
 import supabaseClient from "../../supabase/supabase";
-import { useAccountStore } from "../../utils/AccountStore";
+import { useAccountStore } from "../../utils/accountStore";
+import { useAuthStore } from "../../utils/authStore";
 import { useState } from "react";
 import LoadingIndicator from "../../components/LoadingIndicator";
 
@@ -27,6 +28,9 @@ const SignInPage: React.FC = () => {
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const isSignedIn = useAuthStore((state) => state.isSignedIn);
+  const setIsSignedIn = useAuthStore((state) => state.updateIsSignedIn);
+
   const handleEmailChange = (input: string) => {
     updateEmail(input);
   };
@@ -43,7 +47,7 @@ const SignInPage: React.FC = () => {
       password,
     });
     console.log(data);
-    console.log(data.user);
+    //console.log(data.user);
 
     //checking if the user is authenticated
     if (data.session === null) {
@@ -54,6 +58,8 @@ const SignInPage: React.FC = () => {
       console.log("User is authenticated");
       setError(false);
       setLoading(false);
+      console.log(isSignedIn);
+      setIsSignedIn(true);
       router.push("/");
     }
   };

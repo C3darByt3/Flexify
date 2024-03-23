@@ -1,5 +1,10 @@
 import { View, Text, StyleSheet, Image } from "react-native";
+import { useAccountStore } from "../../../../utils/accountStore";
 export default function Tab() {
+  const user = useAccountStore((state) => state.user);
+  const setUser = useAccountStore((state) => state.updateUser);
+  console.log("user is: ", user);
+  console.log(setUser);
   return (
     <View style={styles.rootContainer}>
       <View style={styles.homeHeader}>
@@ -12,7 +17,7 @@ export default function Tab() {
         />
         <View style={{ alignItems: "flex-start", flex: 1, paddingHorizontal: 26 }}>
           <Text>Welcome Back</Text>
-          <Text style={{ fontWeight: "bold", fontSize: 18 }}>Full name</Text>
+          <Text style={{ fontWeight: "bold", fontSize: 18 }}>{user.full_name || "Full Name"}</Text>
         </View>
         <View>
           <Image source={require("../../../../../assets/notifications-icon.png")} />

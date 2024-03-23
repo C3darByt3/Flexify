@@ -1,9 +1,38 @@
 import { useLocalSearchParams, Slot, Stack } from "expo-router";
 import { Text, View, StyleSheet } from "react-native";
+import { useQuery } from "@tanstack/react-query";
+import supabaseClient from "../../../supabase/supabase";
+import { useAccountStore } from "../../../utils/accountStore";
+
+const fetchUser = async () => {
+  const res = await supabaseClient.auth.getUser();
+  console.log("user is: ", res);
+};
 
 export default function HomePageLayout() {
-  const { userId } = useLocalSearchParams();
-  console.log("userId is: ", userId);
+  const user = useAccountStore((state) => state.user);
+  const setUser = useAccountStore((state) => state.updateUser);
+  console.log("mounting home page layout");
+
+  const fetchUserFromProfileDB = async () => {
+    try {
+      const { data, error } = await supabaseClient
+        .from("profiles")
+        .select("full_name, username")
+        .eq("id", user.id)
+        .single();
+
+      console.log(data);
+      setUser({
+        ...user,
+        full_name: data?.full_name,
+        username: data?.username,
+      });
+    } catch (e) {
+      console.log(e);
+    }
+  };
+  fetchUserFromProfileDB();
   return (
     <Stack>
       <Stack.Screen
