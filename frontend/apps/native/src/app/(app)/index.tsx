@@ -1,59 +1,49 @@
-import { Redirect } from "expo-router";
-import { useEffect } from "react";
-import { StyleSheet } from "react-native";
-
+import { Redirect, router } from "expo-router";
+import { useQuery } from "@tanstack/react-query";
+import LoadingIndicator from "../../components/LoadingIndicator";
 import supabaseClient from "../../supabase/supabase";
+import { useAccountStore } from "../../utils/accountStore";
+import { useEffect } from "react";
+
+const fetchUser = async () => {
+  const res = (await supabaseClient.auth.getSession()).data.session?.user;
+  console.log("user is: ", res);
+
+  return !res ? null : res;
+};
 
 //creating root page, WIP
-export default function Page() {
+export default function AppPage() {
+  console.log("mounting app index page");
+  const user = useAccountStore((state) => state.user);
+  const setUser = useAccountStore((state) => state.updateUser);
   //const session = supabaseClient.auth.getUser();
 
+  const { data, error, isLoading } = useQuery({
+    queryKey: ["user"],
+    queryFn: fetchUser,
+  });
+
   useEffect(() => {
-    const fetchUser = async () => {
-      const {
-        data: { user },
-      } = await supabaseClient.auth.getUser();
-      console.log("user is: ", user);
+    const updateUser = async () => {
+      console.log("running useEffect");
+      try {
+        setUser({
+          ...user,
+          id: data?.id,
+          email: data?.email,
+        });
+      } catch (e) {
+        console.log(e);
+      }
     };
-    const signOut = async () => {
-      console.log("Signing out");
-      await supabaseClient.auth.signOut();
-    };
-    fetchUser();
-  }, []);
+    updateUser();
+  }, [data]);
 
-  return <Redirect href="/user/user1" />;
+  //console.log("user data is: ", data);
+
+  if (data) {
+    return <Redirect href={`/user/`} />;
+  }
+  if (isLoading) return <LoadingIndicator />;
 }
-
-const styles = StyleSheet.create({
-  rootContainer: {
-    flex: 1,
-    alignItems: "center",
-    paddingHorizontal: 26,
-    paddingTop: 50,
-  },
-  container: {
-    flex: 1,
-    alignItems: "center",
-    gap: 20,
-  },
-  main: {
-    flex: 1,
-    alignItems: "center",
-  },
-  image: {
-    width: 200,
-    height: 200,
-  },
-  buttonWrapper: {
-    marginTop: 50,
-  },
-  buttonContainer: {
-    paddingHorizontal: 25,
-    paddingVertical: 10,
-    backgroundColor: "white",
-    margin: 30,
-    borderRadius: 12,
-    text: "black",
-  },
-});

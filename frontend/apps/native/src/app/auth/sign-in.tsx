@@ -3,8 +3,10 @@ import { AppState, StyleSheet, Text, TextInput, TouchableOpacity, View, Image } 
 
 import BackButton from "../../components/BackBtn";
 import supabaseClient from "../../supabase/supabase";
-import { useAccountStore } from "../../utils/AccountStore";
+import { useAccountStore } from "../../utils/accountStore";
+import { useAuthStore } from "../../utils/authStore";
 import { useState } from "react";
+import LoadingIndicator from "../../components/LoadingIndicator";
 
 //Supabase will refresh the session automatically if the app is in the 'foreground'.
 AppState.addEventListener("change", (state) => {
@@ -24,6 +26,10 @@ const SignInPage: React.FC = () => {
   const updatePassword = useAccountStore((state) => state.updatePassword);
 
   const [error, setError] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const isSignedIn = useAuthStore((state) => state.isSignedIn);
+  const setIsSignedIn = useAuthStore((state) => state.updateIsSignedIn);
 
   const handleEmailChange = (input: string) => {
     updateEmail(input);
@@ -35,102 +41,150 @@ const SignInPage: React.FC = () => {
 
   const handleSubmit = async () => {
     //auth logic
+    setLoading(true);
     const { data, error } = await supabaseClient.auth.signInWithPassword({
       email,
       password,
     });
     console.log(data);
-    console.log(data.user);
+    //console.log(data.user);
 
     //checking if the user is authenticated
     if (data.session === null) {
       console.log("Invalid email or password");
       setError(true);
+      setLoading(false);
     } else if (data.session !== null) {
       console.log("User is authenticated");
       setError(false);
+      setLoading(false);
+      console.log(isSignedIn);
+      setIsSignedIn(true);
       router.push("/");
     }
   };
 
-  return (
-    <>
-      {/*TODO: refactor the CSS of this button later*/}
-      <BackButton />
-      <Text style={styles.title}>Sign In</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Email"
-        value={email}
-        onChangeText={(text) => handleEmailChange(text)}
-        keyboardType="email-address"
-        autoCapitalize="none"
-      />
-      <View style={styles.passwordInputWrapper}>
-        <TextInput
-          style={styles.input}
-          placeholder="Password"
-          value={password}
-          onChangeText={(text) => handlePasswordChange(text)}
-          secureTextEntry
-        />
-        {error && <Text>Email or password is incorrect.</Text>}
+  if (loading) {
+    return (
+      <View style={styles.rootContainer}>
+        <LoadingIndicator />
       </View>
-      <Text style={{ color: "white", marginBottom: "15%" }}>
-        Don't have an account?{" "}
-        <Link
-          style={{ color: "yellow" }}
-          href="/auth/sign-up"
+    );
+  }
+
+  return (
+    <View style={styles.rootContainer}>
+      {/*TODO: refactor the CSS of this button later*/}
+      <View style={styles.header}>
+        <Text
+          numberOfLines={2}
+          style={styles.headerText}
         >
-          Sign Up
-        </Link>
-      </Text>
-      <TouchableOpacity
-        style={styles.buttonContainer}
-        onPress={handleSubmit}
+          Sign In
+        </Text>
+      </View>
+
+      <View style={{ justifyContent: "center", alignItems: "center" }}>
+        <View style={styles.inputWrapper}>
+          <Text style={{ marginLeft: 12, color: "black" }}>Email</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Email"
+            value={email}
+            onChangeText={(text) => handleEmailChange(text)}
+            keyboardType="email-address"
+            autoCapitalize="none"
+          />
+        </View>
+        <View style={styles.inputWrapper}>
+          <Text style={{ marginLeft: 12, color: "black" }}>Password</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Password"
+            value={password}
+            onChangeText={(text) => handlePasswordChange(text)}
+            secureTextEntry
+          />
+          {error && (
+            <Text style={{ alignSelf: "center", color: "red" }}>
+              Email or password is incorrect.
+            </Text>
+          )}
+        </View>
+        <Text style={{ color: "black", marginBottom: "7%", alignSelf: "center" }}>
+          Don't have an account?{" "}
+          <Link
+            style={{ color: "green" }}
+            href="/auth/create-account/"
+          >
+            Sign Up
+          </Link>
+        </Text>
+      </View>
+      <View
+        style={{
+          alignItems: "center",
+          justifyContent: "space-evenly",
+          gap: 15,
+        }}
       >
-        <Text style={styles.buttonText}>Sign In</Text>
-      </TouchableOpacity>
-      <TouchableOpacity
-        style={styles.buttonProviderContainer}
-        onPress={() => console.log("Sign In with Google")}
-      >
-        <Text style={styles.buttonText}>Sign In with Google</Text>
-        <Image source={require("../../../assets/devicon_google.png")} />
-      </TouchableOpacity>
-      <TouchableOpacity
-        style={styles.buttonProviderContainer}
-        onPress={() => console.log("Sign In with Apple")}
-      >
-        <Text style={styles.buttonText}>Sign In with Apple</Text>
-        <Image source={require("../../../assets/bi_apple2.png")} />
-      </TouchableOpacity>
-    </>
+        <TouchableOpacity
+          style={styles.buttonWrapper}
+          onPress={handleSubmit}
+        >
+          <Text style={styles.buttonText}>Sign In</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.appleButtonWrapper}>
+          <Image source={require("../../../assets/bi_apple.png")} />
+          <Text style={styles.providerButtonText}>Continue With Apple</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.googleButtonWrapper}>
+          <Image source={require("../../../assets/devicon_google.png")} />
+          <Text style={styles.providerButtonText}>Continue With Google</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: 40,
-    alignContent: "flex-start",
-    fontStyle: "normal",
+  rootContainer: {
+    display: "flex",
+    flexDirection: "column",
+    paddingHorizontal: 28,
+    paddingVertical: 60,
+    height: "100%",
+    width: "100%",
+    backgroundColor: "#f5f5f5",
+  },
+  header: {
+    width: "100%",
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
     marginTop: 20,
-    marginBottom: 35,
-    color: "white",
+    marginBottom: 30,
+  },
+  headerText: {
+    color: "#FF5A5F",
+    fontSize: 40,
     fontWeight: "800",
+    textAlign: "center",
+    flexWrap: "wrap",
+  },
+  inputWrapper: {
+    width: "80%",
+    marginVertical: 3,
   },
   input: {
-    width: "80%",
+    color: "black",
     height: 40,
-    borderColor: "black",
-    borderWidth: 1,
-    marginVertical: 20,
+    margin: 12,
     padding: 10,
     backgroundColor: "white",
-    textDecorationColor: "white",
-    color: "black",
     borderRadius: 6,
-    alignSelf: "center",
+    borderColor: "black",
+    borderWidth: 1,
   },
   buttonProviderContainer: {
     backgroundColor: "white",
@@ -150,14 +204,61 @@ const styles = StyleSheet.create({
     width: "55%",
     alignItems: "center",
   },
-  buttonText: {
-    color: "black",
-    textAlign: "center",
-  },
   passwordInputWrapper: {
     flexDirection: "column",
     width: "100%",
     alignItems: "center",
+  },
+
+  buttonWrapper: {
+    display: "flex",
+    width: 235,
+    height: 55,
+    padding: 10,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: 16,
+    backgroundColor: "#F76E6E",
+
+    flex: 0,
+    gap: 10,
+  },
+  buttonText: {
+    color: "#000",
+    textAlign: "center",
+  },
+  appleButtonWrapper: {
+    display: "flex",
+    width: 235,
+    height: 55,
+    padding: 10,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: 16,
+    backgroundColor: "black",
+
+    flex: 0,
+    gap: 10,
+  },
+  googleButtonWrapper: {
+    display: "flex",
+    width: 235,
+    height: 55,
+    padding: 10,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: 16,
+    backgroundColor: "#39ACFF",
+
+    flex: 0,
+    gap: 10,
+  },
+  providerButtonText: {
+    color: "white",
+    textAlign: "center",
   },
 });
 

@@ -1,79 +1,93 @@
-import { Image } from "expo-image";
-import { router } from "expo-router";
+import { router, Link } from "expo-router";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 //Authentication root page
 export default function Page() {
-  const handleSignIn = () => {
-    router.push("/auth/sign-in");
-  };
-
   const handleSignUp = () => {
-    router.push("/auth/sign-up");
+    router.push("/auth/create-account");
   };
 
   return (
-    <>
-      <Image
-        style={styles.image}
-        source={require("../../../assets/flexify-logo.png")}
-        contentFit="cover"
-      />
-      <View style={styles.container}>
-        <Text style={{ color: "white", fontSize: 48, fontWeight: "800" }}>Flexify</Text>
-        <Text style={{ color: "white", textAlign: "center" }}>
+    <View style={styles.rootContainer}>
+      <View style={styles.headerTextContainer}>
+        <Text style={styles.headerText}>Welcome to</Text>
+        <Text style={styles.headerTextSpecial}>Flexify</Text>
+      </View>
+      <View style={{ height: "68%" }}>
+        <Text style={styles.subText}>
           Unlock your full potential with Flexify - the ultimate platform for personal growth and
           development.
         </Text>
-        <View style={styles.buttonWrapper}>
-          <View style={styles.buttonContainer}>
-            <TouchableOpacity onPress={handleSignIn}>
-              <Text style={styles.buttonText}>Sign In</Text>
-            </TouchableOpacity>
-          </View>
-          <View style={styles.buttonContainer}>
-            <TouchableOpacity onPress={handleSignUp}>
-              <Text style={styles.buttonText}>Sign up</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
       </View>
-    </>
+      <TouchableOpacity
+        style={styles.buttonWrapper}
+        onPress={handleSignUp}
+      >
+        <Text style={styles.buttonText}>Get Started</Text>
+      </TouchableOpacity>
+      <View style={{ flexDirection: "row", marginTop: 6 }}>
+        <Text>Already have an account? </Text>
+        <Text style={{ color: "#0C9300" }}>
+          <Link href={"/auth/sign-in"}>Sign In</Link>
+        </Text>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   rootContainer: {
-    flex: 1,
     alignItems: "center",
-    paddingHorizontal: 26,
-    paddingTop: 50,
+    paddingTop: 75,
+    paddingHorizontal: 28,
+    height: "100%",
   },
   container: {
     flex: 1,
     alignItems: "center",
     gap: 20,
   },
-  main: {
-    flex: 1,
-    alignItems: "center",
+  headerTextContainer: {
+    flexDirection: "column",
+    alignItems: "flex-start",
+    justifyContent: "flex-start",
+    alignSelf: "flex-start",
+
+    flex: 0,
   },
-  image: {
-    width: 200,
-    height: 200,
+  headerText: {
+    fontSize: 46,
+    fontWeight: "700",
+  },
+  headerTextSpecial: {
+    fontSize: 46,
+    fontWeight: "700",
+    color: "#FF5A5F",
+  },
+  subText: {
+    marginVertical: 46,
+    textAlign: "center",
+    color: "#000000",
+
+    flex: 0,
   },
   buttonWrapper: {
-    marginTop: 50,
-  },
-  buttonContainer: {
-    paddingHorizontal: 38,
-    paddingVertical: 16,
-    backgroundColor: "white",
-    margin: 30,
-    borderRadius: 12,
-    text: "black",
+    display: "flex",
+    width: 235,
+    height: 65,
+    padding: 10,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: 16,
+    backgroundColor: "#F76E6E",
+
+    flex: 0,
   },
   buttonText: {
-    fontSize: 16,
+    fontSize: 22,
+    fontWeight: "700",
+    color: "#000",
+    textAlign: "center",
   },
 });

@@ -1,12 +1,11 @@
-import { Link, router } from "expo-router";
+import { Link, router, Stack } from "expo-router";
 import { useState } from "react";
 import { Alert, AppState, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import LoadingIndicator from "../../../components/LoadingIndicator";
 
-import BackArrowSvg from "../../components/BackArrowSvg";
-import BackButton from "../../components/BackBtn";
-import supabaseClient from "../../supabase/supabase";
-import { useAccountStore } from "../../utils/AccountStore";
-
+import supabaseClient from "../../../supabase/supabase";
+import { useAccountStore } from "../../../utils/accountStore";
+import { TouchableOpacity } from "react-native-gesture-handler";
 //Supabase will refresh the session automatically if the app is in the 'foreground'.
 AppState.addEventListener("change", (state) => {
   if (state === "active") {
@@ -35,9 +34,9 @@ const AccountInput = ({
   };
 
   return (
-    <>
+    <View style={{ alignItems: "center" }}>
       <View style={styles.inputWrapper}>
-        <Text style={{ marginLeft: 12, color: "white" }}>{input}</Text>
+        <Text style={{ marginLeft: 12, color: "black" }}>{input}</Text>
         <TextInput
           style={styles.inputText}
           value={inputType}
@@ -51,7 +50,7 @@ const AccountInput = ({
       {input === "password" && (
         <>
           <View style={styles.inputWrapper}>
-            <Text style={{ marginLeft: 12, color: "white" }}>Confirm Password</Text>
+            <Text style={{ marginLeft: 12, color: "black" }}>Confirm Password</Text>
             <TextInput
               style={styles.inputText}
               value={passwordInput}
@@ -64,7 +63,7 @@ const AccountInput = ({
           </View>
         </>
       )}
-    </>
+    </View>
   );
 };
 
@@ -95,7 +94,7 @@ export default function SignUp() {
   //asynchrounous function to sign in with email
   const signUpWithEmail = async () => {
     setLoading(true);
-
+    console.log("sign up page: loading");
     if (!isPasswordValid()) {
       Alert.alert("Passwords must match");
       setLoading(false);
@@ -103,10 +102,16 @@ export default function SignUp() {
     if (password.length === 0 || currPassword.length === 0) {
       Alert.alert("Password cannot be empty");
       setLoading(false);
+      console.log("sign up page: not loading");
     } else {
       const { data, error } = await supabaseClient.auth.signUp({
         email,
         password,
+        options: {
+          data: {
+            full_name: name,
+          },
+        },
       });
 
       //if error, display error message
@@ -117,24 +122,31 @@ export default function SignUp() {
 
       console.log("sign up page> ", data);
       setLoading(false);
-
+      console.log("sign up page: not loading");
       //if login is valid, redirecting to home page
-      Alert.alert("Make sure to check your email for a verification link");
+      //Alert.alert("Make sure to check your email for a verification link");
       if (data.user) {
         router.push("/");
       }
     }
   };
 
+  if (loading) return <LoadingIndicator />;
+
   return (
-    <>
-      <BackButton />
+    <View style={styles.rootContainer}>
+      <Stack.Screen
+        options={{
+          title: "Sign up",
+          headerTitle: "Email Sign Up",
+        }}
+      />
       <View style={styles.header}>
         <Text
           numberOfLines={2}
           style={styles.headerText}
         >
-          Create Account
+          Sign Up
         </Text>
       </View>
       <AccountInput
@@ -154,32 +166,35 @@ export default function SignUp() {
         passwordInput={currPassword}
         updatePasswordInput={setCurrPassword}
       />
-      <Text style={{ color: "white" }}>
+      <Text style={{ color: "black", alignSelf: "center" }}>
         Already signed up?{" "}
         <Link
-          style={{ color: "yellow" }}
+          style={{ color: "green" }}
           href="/auth/sign-in"
         >
           Sign In
         </Link>
       </Text>
       {/*"adding terms and conditions later"*/}
-      <Pressable
+      <TouchableOpacity
         style={styles.signUpBtn}
         onPress={signUpWithEmail}
       >
         <Text style={{ fontSize: 14 }}>Create Account</Text>
-      </Pressable>
-    </>
+      </TouchableOpacity>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    paddingHorizontal: 26,
-    paddingTop: 50,
+  rootContainer: {
+    display: "flex",
+    flexDirection: "column",
+    paddingHorizontal: 28,
+    paddingVertical: 20,
+    height: "100%",
+    width: "100%",
+    backgroundColor: "#f5f5f5",
   },
   header: {
     width: "100%",
@@ -190,7 +205,7 @@ const styles = StyleSheet.create({
     marginBottom: 30,
   },
   headerText: {
-    color: "white",
+    color: "#FF5A5F",
     fontSize: 40,
     fontWeight: "800",
     textAlign: "center",
@@ -198,7 +213,7 @@ const styles = StyleSheet.create({
   },
   inputWrapper: {
     width: "80%",
-    marginVertical: 10,
+    marginVertical: 3,
   },
   inputText: {
     color: "black",
@@ -211,10 +226,17 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   signUpBtn: {
-    paddingHorizontal: 24,
-    paddingVertical: 14,
-    backgroundColor: "white",
-    borderRadius: 6,
-    marginTop: 20,
+    display: "flex",
+    width: 235,
+    height: 55,
+    marginTop: "15%",
+    padding: 10,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: 16,
+    backgroundColor: "#F76E6E",
+    alignSelf: "center",
+    flex: 0,
   },
 });
