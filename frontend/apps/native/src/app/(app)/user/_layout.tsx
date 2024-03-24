@@ -1,8 +1,10 @@
-import { useLocalSearchParams, Slot, Stack } from "expo-router";
+import { Stack } from "expo-router";
 import { Text, View, StyleSheet } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import supabaseClient from "../../../supabase/supabase";
 import { useAccountStore } from "../../../utils/accountStore";
+import LoadingIndicator from "../../../components/LoadingIndicator";
+import { useEffect } from "react";
 
 const fetchUser = async () => {
   const res = await supabaseClient.auth.getUser();
@@ -21,18 +23,36 @@ export default function HomePageLayout() {
         .select("full_name, username")
         .eq("id", user.id)
         .single();
-
-      console.log(data);
-      setUser({
-        ...user,
-        full_name: data?.full_name,
-        username: data?.username,
-      });
+      console.log("user data is: ", data);
+      return data;
     } catch (e) {
       console.log(e);
     }
   };
-  fetchUserFromProfileDB();
+  const { data, error, isLoading } = useQuery({
+    queryKey: [user.id],
+    queryFn: fetchUserFromProfileDB,
+  });
+
+  useEffect(() => {
+    const updateUser = async () => {
+      try {
+        setUser({
+          ...user,
+          full_name: data?.full_name,
+          username: data?.username,
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    };
+    updateUser();
+  }, [data]);
+
+  if (isLoading) {
+    return <LoadingIndicator />;
+  }
+
   return (
     <Stack>
       <Stack.Screen

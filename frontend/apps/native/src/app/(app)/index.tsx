@@ -45,5 +45,5 @@ export default function AppPage() {
   if (data) {
     return <Redirect href={`/user/`} />;
   }
-  return <LoadingIndicator />;
+  if (isLoading) return <LoadingIndicator />;
 }
