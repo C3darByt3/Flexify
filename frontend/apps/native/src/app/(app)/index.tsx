@@ -1,71 +1,49 @@
-import { StyleSheet, Text, View, Pressable } from "react-native";
-import { ImageBackground, Image } from "expo-image";
+import { Redirect, router } from "expo-router";
+import { useQuery } from "@tanstack/react-query";
+import LoadingIndicator from "../../components/LoadingIndicator";
+import supabaseClient from "../../supabase/supabase";
+import { useAccountStore } from "../../utils/accountStore";
+import { useEffect } from "react";
 
-//This page will be replaced eventually!
+const fetchUser = async () => {
+  const res = (await supabaseClient.auth.getSession()).data.session?.user;
+  console.log("user is: ", res);
 
-export default function Page() {
-  return (
-    <ImageBackground
-      style={styles.rootContainer}
-      source={require("../../../assets/backgroundImage.png")}
-    >
-      <Image
-        style={styles.image}
-        source={require("../../../assets/flexify-logo.png")}
-        contentFit="cover"
-      />
-      <View style={styles.container}>
-        <Text style={{ color: "white", fontSize: 48, fontWeight: "800" }}>Flexify</Text>
-        <Text style={{ color: "white", textAlign: "center" }}>
-          Unlock your full potential with Flexify - the ultimate platform for personal growth and
-          development.
-        </Text>
-        <View style={styles.buttonWrapper}>
-          <View style={styles.buttonContainer}>
-            <Pressable>
-              <Text>Sign In</Text>
-            </Pressable>
-          </View>
-          <View style={styles.buttonContainer}>
-            <Pressable>
-              <Text>Sign up</Text>
-            </Pressable>
-          </View>
-        </View>
-      </View>
-    </ImageBackground>
-  );
+  return !res ? null : res;
+};
+
+//creating root page, WIP
+export default function AppPage() {
+  console.log("mounting app index page");
+  const user = useAccountStore((state) => state.user);
+  const setUser = useAccountStore((state) => state.updateUser);
+  //const session = supabaseClient.auth.getUser();
+
+  const { data, error, isLoading } = useQuery({
+    queryKey: ["user"],
+    queryFn: fetchUser,
+  });
+
+  useEffect(() => {
+    const updateUser = async () => {
+      console.log("running useEffect");
+      try {
+        setUser({
+          ...user,
+          id: data?.id,
+          email: data?.email,
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    };
+    updateUser();
+  }, [data]);
+
+  //console.log("user data is: ", data);
+
+  if (data) {
+    return <Redirect href={`/user/`} />;
+  }
+  if (isLoading) return <LoadingIndicator />;
 }
-
-const styles = StyleSheet.create({
-  rootContainer: {
-    flex: 1,
-    alignItems: "center",
-    paddingHorizontal: 26,
-    paddingTop: 50,
-  },
-  container: {
-    flex: 1,
-    alignItems: "center",
-    gap: 20,
-  },
-  main: {
-    flex: 1,
-    alignItems: "center",
-  },
-  image: {
-    width: 200,
-    height: 200,
-  },
-  buttonWrapper: {
-    marginTop: 50,
-  },
-  buttonContainer: {
-    paddingHorizontal: 25,
-    paddingVertical: 10,
-    backgroundColor: "white",
-    margin: 30,
-    borderRadius: 12,
-    text: "black",
-  },
-});
