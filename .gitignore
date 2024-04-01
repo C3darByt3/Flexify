@@ -59,6 +59,8 @@ npm-debug.*
 web-build/
 cache/
 
+/ios
+/android
 
 apps/flexify-mobile-e2e/artifacts\
 frontend/apps/native/ios/*
