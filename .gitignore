@@ -62,6 +62,8 @@ cache/
 /ios
 /android
 
+/flexify/ios
+
 apps/flexify-mobile-e2e/artifacts\
 frontend/apps/native/ios/*
 frontend/apps/native/android/*
