@@ -3,6 +3,7 @@ import { Text, View, StyleSheet } from "react-native";
 import { useQuery, useQueries } from "@tanstack/react-query";
 import supabaseClient from "../../../supabase/supabase";
 import { useAccountStore } from "../../../utils/AccountStore";
+import { useProgressStore } from "@/src/utils/progressStore";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { useEffect } from "react";
 import React from "react";
@@ -10,6 +11,12 @@ import React from "react";
 export default function HomePageLayout() {
   const user = useAccountStore((state) => state.user);
   const setUser = useAccountStore((state) => state.updateUser);
+
+  const userProgress = useProgressStore((state) => state.userProgress);
+  const updateUserProgress = useProgressStore(
+    (state) => state.updateUserProgress
+  );
+
   console.log("mounting home page layout");
 
   //fetching from profiles table
@@ -50,7 +57,7 @@ export default function HomePageLayout() {
         queryFn: fetchUserFromProfileDB,
       },
       {
-        queryKey: [user.id],
+        queryKey: ["tes"],
         queryFn: fetchUserProgress,
       },
     ],
@@ -68,8 +75,24 @@ export default function HomePageLayout() {
         console.log(e);
       }
     };
+    const updateProgress = async () => {
+      try {
+        if (userProgressQuery.data) {
+          updateUserProgress({
+            progressId: userProgressQuery.data.progress_id,
+            userId: userProgressQuery.data.user_id,
+            workoutId: userProgressQuery.data.workout_id,
+            weight: userProgressQuery.data.weight,
+            height: userProgressQuery.data.height,
+            caloriesLost: userProgressQuery.data.calories_lost,
+          });
+        }
+      } catch (e) {
+        console.log(e);
+      }
+    };
     updateUser();
-  }, [userQuery.data]);
+  }, [userQuery.data, userProgressQuery.data]);
 
   if (userQuery.isLoading && userProgressQuery.isLoading) {
     return <LoadingIndicator />;

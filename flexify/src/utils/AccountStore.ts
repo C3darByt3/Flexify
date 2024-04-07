@@ -44,5 +44,5 @@ export const useAccountStore = create<State & Actions>((set) => ({
   updateName: (name) => set(() => ({ name })),
   updateEmail: (email) => set(() => ({ email })),
   updatePassword: (password) => set(() => ({ password })),
-  updateUser: (user) => set(() => ({ user })),
+  updateUser: (user: User) => set(() => ({ user })),
 }));

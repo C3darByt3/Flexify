@@ -8,7 +8,7 @@ import React from "react";
 
 const fetchUser = async () => {
   const res = (await supabaseClient.auth.getSession()).data.session?.user;
-  console.log("user is: ", res);
+  //console.log("user is: ", res);
 
   return !res ? null : res;
 };

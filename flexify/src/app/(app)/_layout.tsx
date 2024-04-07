@@ -10,8 +10,7 @@ import React from "react";
 
 const fetchSession = async () => {
   const res = await supabaseClient.auth.getSession();
-  console.log("app layout>: ", res);
-  //console.log(res.data.session);
+  //console.log("app layout>: ", res);
   return res.data;
 };
 
@@ -29,7 +28,7 @@ export default function AppLayout() {
     return <LoadingIndicator />;
   }
 
-  console.log("session is: ", data?.session);
+  //console.log("session is: ", data?.session);
 
   if (data?.session === null || data?.session === undefined) {
     return <Redirect href="/auth/" />;
