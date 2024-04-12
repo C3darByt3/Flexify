@@ -15,19 +15,23 @@ import {
 export default function WorkoutSetupPage() {
   console.log("Workout setup page");
 
+  //states to mange the input fields
   const [age, setAge] = useState("");
   const [height, setHeight] = useState("");
   const [weight, setWeight] = useState("");
   const [loading, setLoading] = useState(false);
 
+  //fetching user data from the global store
   const email = useAccountStore((state) => state.email);
   const password = useAccountStore((state) => state.password);
   const name = useAccountStore((state) => state.name);
 
+  //sign up with email function
   const signUpWithEmail = async () => {
     setLoading(true);
     console.log("sign up page: loading");
 
+    //complete sign up with email
     const { data, error } = await supabaseClient.auth.signUp({
       email,
       password,

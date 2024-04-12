@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, Image } from "react-native";
-import { useAccountStore } from "../../../../utils/AccountStore";
+import { useAccountStore } from "@/utils/AccountStore";
 import React from "react";
 
 export default function HomePage() {
