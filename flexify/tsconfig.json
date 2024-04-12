@@ -1,3 +1,4 @@
+//if the @ does not work when using relative import, just remove src below and add and save.
 {
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
