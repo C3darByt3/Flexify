@@ -19,16 +19,10 @@ class LargeSecureStore {
   private async _encrypt(key: string, value: string) {
     const encryptionKey = crypto.getRandomValues(new Uint8Array(256 / 8));
 
-    const cipher = new aesjs.ModeOfOperation.ctr(
-      encryptionKey,
-      new aesjs.Counter(1)
-    );
+    const cipher = new aesjs.ModeOfOperation.ctr(encryptionKey, new aesjs.Counter(1));
     const encryptedBytes = cipher.encrypt(aesjs.utils.utf8.toBytes(value));
 
-    await SecureStore.setItemAsync(
-      key,
-      aesjs.utils.hex.fromBytes(encryptionKey)
-    );
+    await SecureStore.setItemAsync(key, aesjs.utils.hex.fromBytes(encryptionKey));
 
     return aesjs.utils.hex.fromBytes(encryptedBytes);
   }
