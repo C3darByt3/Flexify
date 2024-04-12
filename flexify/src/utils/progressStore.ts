@@ -2,9 +2,9 @@ import { create } from "zustand";
 
 interface State {
   userProgress: {
-    progressId: number;
-    userId: number;
-    workoutId: number;
+    progressId: string;
+    userId: string;
+    workoutId: string;
     weight: number;
     height: number;
     caloriesLost: number;
@@ -18,9 +18,9 @@ interface Actions {
 //global progress store
 export const useProgressStore = create<State & Actions>((set) => ({
   userProgress: {
-    progressId: 0,
-    userId: 0,
-    workoutId: 0,
+    progressId: "",
+    userId: "",
+    workoutId: "",
     weight: 0,
     height: 0,
     caloriesLost: 0,

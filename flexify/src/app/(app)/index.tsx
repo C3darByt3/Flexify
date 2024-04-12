@@ -1,14 +1,16 @@
 import { Redirect, router } from "expo-router";
-import { useQuery } from "@tanstack/react-query";
-import LoadingIndicator from "../../components/LoadingIndicator";
-import supabaseClient from "../../supabase/supabase";
-import { useAccountStore } from "../../utils/AccountStore";
+import { useQuery, useQueries } from "@tanstack/react-query";
+import LoadingIndicator from "@/components/LoadingIndicator";
+import supabaseClient from "@/supabase/supabase";
+import { useAccountStore } from "@/utils/AccountStore";
+import { useProgressStore } from "@/utils/progressStore";
 import { useEffect } from "react";
 import React from "react";
 
+//fetching user data from the database
 const fetchUser = async () => {
   const res = (await supabaseClient.auth.getSession()).data.session?.user;
-  //console.log("user is: ", res);
+  console.log("user is: ", res);
 
   return !res ? null : res;
 };
@@ -16,35 +18,78 @@ const fetchUser = async () => {
 //creating root page, WIP
 export default function AppPage() {
   console.log("mounting app index page");
+
+  //fetching user data from the global store
   const user = useAccountStore((state) => state.user);
   const setUser = useAccountStore((state) => state.updateUser);
   //const session = supabaseClient.auth.getUser();
 
-  const { data, error, isLoading } = useQuery({
-    queryKey: ["user"],
-    queryFn: fetchUser,
+  //fetching user progress data from the global store
+  const userProgress = useProgressStore((state) => state.userProgress);
+  const updateUserProgress = useProgressStore(
+    (state) => state.updateUserProgress
+  );
+
+  //fetching user workout plans from the database
+  const fetchUserWorkoutPlans = async () => {
+    console.log("fetching user workout plans");
+    try {
+      const { data, error } = await supabaseClient
+        .from("workout_plans")
+        .select("*")
+        .eq("user_id", user.id)
+        .single();
+
+      console.log("user progress data is: ", data);
+      return !data ? null : data;
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
+  //fetching user data and user workout plan data in parallel using react-query
+  const [userQuery, userWorkoutPlanQuery] = useQueries({
+    queries: [
+      {
+        queryKey: [user.id],
+        queryFn: fetchUser,
+      },
+      {
+        queryKey: [user.id],
+        queryFn: fetchUserWorkoutPlans,
+      },
+    ],
   });
 
   useEffect(() => {
+    console.log("running useEffect");
+    //updating user data in the global store
     const updateUser = async () => {
-      console.log("running useEffect");
       try {
-        setUser({
-          ...user,
-          id: data?.id,
-          email: data?.email,
-        });
+        if (userQuery.data) {
+          setUser({
+            ...user,
+            id: userQuery.data.id,
+            email: userQuery.data.email,
+          });
+        }
       } catch (e) {
         console.log(e);
       }
     };
     updateUser();
-  }, [data]);
+  }, [userQuery.data]);
 
   //console.log("user data is: ", data);
 
-  if (data) {
+  if (userQuery.data) {
     return <Redirect href={`/user/`} />;
   }
-  if (isLoading) return <LoadingIndicator />;
+
+  if (userWorkoutPlanQuery.data?.user_id == undefined) {
+    console.log("redirecting to workout setup");
+    return <Redirect href={`/user/workout_setup`} />;
+  }
+
+  if (userQuery.isLoading) return <LoadingIndicator />;
 }
