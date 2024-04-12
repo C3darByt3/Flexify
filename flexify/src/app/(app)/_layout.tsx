@@ -1,17 +1,15 @@
 import { Redirect, Slot } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import LoadingIndicator from "@/src/components/LoadingIndicator";
+import LoadingIndicator from "@/components/LoadingIndicator";
 
-import supabaseClient from "../../supabase/supabase";
-import { useAuthStore } from "../../utils/authStore";
+import supabaseClient from "@/supabase/supabase";
+import { useAuthStore } from "@/utils/authStore";
 import React from "react";
 //intermediate page to check if user already has an account or is already logged in,
 //if not, redirect to sign up page
-
 const fetchSession = async () => {
   const res = await supabaseClient.auth.getSession();
-  console.log("app layout>: ", res);
-  //console.log(res.data.session);
+  //console.log("app layout>: ", res);
   return res.data;
 };
 
@@ -29,7 +27,7 @@ export default function AppLayout() {
     return <LoadingIndicator />;
   }
 
-  console.log("session is: ", data?.session);
+  //console.log("session is: ", data?.session);
 
   if (data?.session === null || data?.session === undefined) {
     return <Redirect href="/auth/" />;

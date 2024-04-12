@@ -1,11 +1,12 @@
 import { View, Text, StyleSheet, Image } from "react-native";
-import { useAccountStore } from "../../../../utils/AccountStore";
+import { useAccountStore } from "@/utils/AccountStore";
 import React from "react";
+
 export default function HomePage() {
   console.log("mounting index home page");
   const user = useAccountStore((state) => state.user);
   const setUser = useAccountStore((state) => state.updateUser);
-  console.log("user is: ", user);
+  console.log("user state is: ", user);
   //console.log(setUser);
   return (
     <View style={styles.rootContainer}>
