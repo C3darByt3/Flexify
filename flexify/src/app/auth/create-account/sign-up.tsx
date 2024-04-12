@@ -9,11 +9,12 @@ import {
   TextInput,
   View,
 } from "react-native";
-import LoadingIndicator from "../../../components/LoadingIndicator";
+import LoadingIndicator from "@/components/LoadingIndicator";
 
-import supabaseClient from "../../../supabase/supabase";
-import { useAccountStore } from "../../../utils/AccountStore";
+import supabaseClient from "@/supabase/supabase";
+import { useAccountStore } from "@/utils/AccountStore";
 import { TouchableOpacity } from "react-native-gesture-handler";
+import React from "react";
 //Supabase will refresh the session automatically if the app is in the 'foreground'.
 AppState.addEventListener("change", (state) => {
   if (state === "active") {
@@ -84,8 +85,8 @@ const AccountInput = ({
 //Page to sign up
 export default function SignUp() {
   const [loading, setLoading] = useState(false);
-  //using account store global state
 
+  //using account store global state
   const name = useAccountStore((state) => state.name);
   const updateName = useAccountStore((state) => state.updateName);
 
@@ -145,6 +146,21 @@ export default function SignUp() {
     }
   };
 
+  //function to proceed to next page
+  const proceedToNextPage = () => {
+    if (!isPasswordValid()) {
+      Alert.alert("Passwords must match");
+      setLoading(false);
+    }
+    if (password.length === 0 || currPassword.length === 0) {
+      Alert.alert("Password cannot be empty");
+      setLoading(false);
+      console.log("sign up page: not loading");
+    } else {
+      router.push("/auth/create-account/account-setup");
+    }
+  };
+
   if (loading) return <LoadingIndicator />;
 
   return (
@@ -176,8 +192,8 @@ export default function SignUp() {
         </Link>
       </Text>
       {/*"adding terms and conditions later"*/}
-      <TouchableOpacity style={styles.signUpBtn} onPress={signUpWithEmail}>
-        <Text style={{ fontSize: 14 }}>Create Account</Text>
+      <TouchableOpacity style={styles.signUpBtn} onPress={proceedToNextPage}>
+        <Text style={{ fontSize: 14 }}>Next</Text>
       </TouchableOpacity>
     </View>
   );

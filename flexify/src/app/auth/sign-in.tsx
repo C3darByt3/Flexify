@@ -9,12 +9,12 @@ import {
   Image,
 } from "react-native";
 import React from "react";
-import BackButton from "../../components/BackBtn";
-import supabaseClient from "../../supabase/supabase";
-import { useAccountStore } from "../../utils/AccountStore";
-import { useAuthStore } from "../../utils/authStore";
+import BackButton from "@/components/BackBtn";
+import supabaseClient from "@/supabase/supabase";
+import { useAccountStore } from "@/utils/AccountStore";
+import { useAuthStore } from "@/utils/authStore";
 import { useState } from "react";
-import LoadingIndicator from "../../components/LoadingIndicator";
+import LoadingIndicator from "@/components/LoadingIndicator";
 
 //Supabase will refresh the session automatically if the app is in the 'foreground'.
 AppState.addEventListener("change", (state) => {
@@ -25,28 +25,27 @@ AppState.addEventListener("change", (state) => {
   }
 });
 
+//Sign in page
 const SignInPage: React.FC = () => {
-  //Using AccountStore to manage state
+  //Using AccountStore to manage state from global store.
   const email = useAccountStore((state) => state.email);
   const updateEmail = useAccountStore((state) => state.updateEmail);
-
   const password = useAccountStore((state) => state.password);
   const updatePassword = useAccountStore((state) => state.updatePassword);
-
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(false);
-
   const isSignedIn = useAuthStore((state) => state.isSignedIn);
   const setIsSignedIn = useAuthStore((state) => state.updateIsSignedIn);
-
   const handleEmailChange = (input: string) => {
     updateEmail(input);
   };
 
+  //updating the password state
   const handlePasswordChange = (input: string) => {
     updatePassword(input);
   };
 
+  //submitting the form
   const handleSubmit = async () => {
     //auth logic
     setLoading(true);

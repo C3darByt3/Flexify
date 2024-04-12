@@ -5,9 +5,9 @@ import {
   TouchableOpacity,
   Pressable,
 } from "react-native";
-import supabaseClient from "../../../../supabase/supabase";
+import supabaseClient from "@/supabase/supabase";
 import { router } from "expo-router";
-import { useAuthStore } from "../../../../utils/authStore";
+import { useAuthStore } from "@/utils/authStore";
 import React from "react";
 export default function Tab() {
   const setIsSignedIn = useAuthStore((state) => state.updateIsSignedIn);
