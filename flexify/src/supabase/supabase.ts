@@ -5,10 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 import * as aesjs from "aes-js"; //handles encryption and decryption
 import * as SecureStore from "expo-secure-store"; //expo secure store
 import "react-native-get-random-values"; //polyfill for web crypto
-//require("dotenv").config();
-
-const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_KEY = process.env.SUPABASE_KEY;
+import { SUPABASE_KEY, SUPABASE_URL } from "@env";
 
 // Ensure that SUPABASE_URL and SUPABASE_KEY are defined
 if (!SUPABASE_URL || !SUPABASE_KEY) {
