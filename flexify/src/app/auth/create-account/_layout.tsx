@@ -2,6 +2,7 @@ import { Stack, Slot } from "expo-router";
 import { Modal, View, Text, StyleSheet } from "react-native";
 import React from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+
 export default function Layout() {
   console.log("Create account layout");
 

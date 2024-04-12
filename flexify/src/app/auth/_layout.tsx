@@ -1,6 +1,8 @@
 import { ImageBackground, StyleSheet, View } from "react-native";
+import React from "react";
 import { Slot } from "expo-router";
 
+//auth layout
 export default function Layout() {
   return (
     <View style={styles.container}>

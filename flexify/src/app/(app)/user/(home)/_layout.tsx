@@ -9,16 +9,16 @@ export default function HomePageLayout() {
         options={{ title: "Routines", headerShown: false }}
       />
       <Tabs.Screen
+        name="progress"
+        options={{ title: "Progress", headerShown: false }}
+      />
+      <Tabs.Screen
         name="index"
         options={{
           title: "Home",
           headerShown: false,
           tabBarIcon: ({ color }) => (
-            <Entypo
-              name="home"
-              size={24}
-              color={color}
-            />
+            <Entypo name="home" size={24} color={color} />
           ),
         }}
       />
@@ -27,13 +27,13 @@ export default function HomePageLayout() {
         options={{
           title: "Profile",
           tabBarIcon: ({ color }) => (
-            <MaterialCommunityIcons
-              name="account"
-              size={24}
-              color={color}
-            />
+            <MaterialCommunityIcons name="account" size={24} color={color} />
           ),
         }}
+      />
+      <Tabs.Screen
+        name="settings"
+        options={{ title: "Settings", headerShown: false }}
       />
     </Tabs>
   );
