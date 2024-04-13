@@ -77,11 +77,7 @@ export default function AppPage() {
     if (userQuery.data) {
         return <Redirect href={`/user/`}/>;
     }
-
-    if (userWorkoutPlanQuery.data?.user_id == undefined) {
-        console.log("redirecting to workout setup");
-        return <Redirect href={`/user/workout_setup`}/>;
-    }
+    
 
     if (userQuery.isLoading) return <LoadingIndicator/>;
 }
