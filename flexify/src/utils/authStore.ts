@@ -1,15 +1,15 @@
-import { create } from "zustand";
+import {create} from "zustand";
 
 interface State {
-  isSignedIn: boolean;
+    isSignedIn: boolean;
 }
 
 interface Actions {
-  updateIsSignedIn: (isSignedIn: State["isSignedIn"]) => void;
+    updateIsSignedIn: (isSignedIn: State["isSignedIn"]) => void;
 }
 
-//global auth store
+//global store to keep track of whether the user is signed in or not
 export const useAuthStore = create<State & Actions>((set) => ({
-  isSignedIn: false,
-  updateIsSignedIn: (boolean) => set(() => ({ isSignedIn: boolean })),
+    isSignedIn: false,
+    updateIsSignedIn: (boolean) => set(() => ({isSignedIn: boolean})),
 }));
