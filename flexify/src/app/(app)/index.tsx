@@ -2,8 +2,7 @@ import {Redirect} from "expo-router";
 import {useQueries} from "@tanstack/react-query";
 import LoadingIndicator from "@/components/LoadingIndicator";
 import supabaseClient from "@/supabase/supabase";
-import {useAccountStore} from "@/utils/AccountStore";
-import {useUserStore} from "@/utils/userStore";
+import {useUserBoundStore} from "@/utils/useUserBoundStore";
 import React, {useEffect} from "react";
 
 //fetching user data from the database
@@ -19,15 +18,9 @@ export default function AppPage() {
     console.log("mounting app index page");
 
     //fetching user data from the global store
-    const user = useAccountStore((state) => state.user);
-    const setUser = useAccountStore((state) => state.updateUser);
+    const user = useUserBoundStore((state) => state.account);
+    const setUser = useUserBoundStore((state) => state.updateAccount);
     //const session = supabaseClient.auth.getUser();
-
-    //fetching user progress data from the global store
-    const userProgress = useUserStore((state) => state.user);
-    const updateUserProgress = useUserStore(
-        (state) => state.updateUser
-    );
 
     //fetching user workout plans from the database
     const fetchUserWorkoutPlans = async () => {
