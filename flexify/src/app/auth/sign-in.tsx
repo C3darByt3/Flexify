@@ -45,6 +45,50 @@ const SignInPage: React.FC = () => {
     updatePassword(input);
   };
 
+  
+  const validateInput = (): boolean => {
+    
+    if (email.length < 3 || email.length > 50) {
+      return false;
+    }
+
+    if (password.length < 3 || password.length > 50) {
+      return false;
+    }
+
+
+    if (!email.includes("@") || !email.includes(".")) {
+      return false;
+    }
+
+    if (email.includes("SELECT")|| email.includes("DROP")|| email.includes("DELETE")|| email.includes("UPDATE")|| email.includes("INSERT")||
+    email.includes("CREATE")|| email.includes("ALTER")|| email.includes("TRUNCATE")|| email.includes("TABLE")|| email.includes("DATABASE") ||
+    email.includes("WHERE") || email.includes("FROM") || email.includes("JOIN") || email.includes("INNER JOIN") || email.includes("OUTER JOIN") ||
+    email.includes("VIEW") || email.includes("HAVING") || email.includes("GROUP BY") || email.includes("ORDER BY") || email.includes("LIMIT") ||
+    email.includes("OFFSET") || email.includes("UNION") || email.includes("LIKE") || email.includes("IN") || email.includes("NOT IN"))
+    {
+      return false;
+    }
+
+
+    if (password.includes("SELECT")|| password.includes("DROP")|| password.includes("DELETE")|| password.includes("UPDATE")|| password.includes("INSERT")||
+     password.includes("CREATE")|| password.includes("ALTER")|| password.includes("TRUNCATE")|| password.includes("TABLE")|| password.includes("DATABASE") ||
+     password.includes("WHERE") || password.includes("FROM") || password.includes("JOIN") || password.includes("INNER JOIN") || password.includes("OUTER JOIN") ||
+    password.includes("VIEW") || password.includes("HAVING") || password.includes("GROUP BY") || password.includes("ORDER BY") || password.includes("LIMIT") ||
+    password.includes("OFFSET") || password.includes("UNION") || password.includes("LIKE") || password.includes("IN") || password.includes("NOT IN"))
+    {
+      return false;
+    }
+  
+
+    else{
+    
+      console.log("input validation passed");
+      return true;
+    }    
+  };
+
+
   //submitting the form
   const handleSubmit = async () => {
     //auth logic
@@ -61,7 +105,13 @@ const SignInPage: React.FC = () => {
       console.log("Invalid email or password");
       setError(true);
       setLoading(false);
-    } else if (data.session !== null) {
+    }
+    else if (!validateInput()) {
+      console.log("Invalid input, not loading.");
+      setError(true);
+      setLoading(false);
+    }
+    else if (data.session !== null) {
       console.log("User is authenticated");
       setError(false);
       setLoading(false);
@@ -119,7 +169,7 @@ const SignInPage: React.FC = () => {
           style={{ color: "black", marginBottom: "7%", alignSelf: "center" }}
         >
           Don't have an account?{" "}
-          <Link style={{ color: "green" }} href="/auth/create-account/">
+          <Link style={{ color: "#F76E6E" }} href="/auth/create-account/">
             Sign Up
           </Link>
         </Text>

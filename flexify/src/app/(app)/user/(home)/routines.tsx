@@ -1,11 +1,21 @@
 import React, { useState } from "react";
+import { useEffect } from "react";
 import { Picker } from "@react-native-picker/picker";
 import { Modal, TextInput, View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
 import { useAccountStore } from "../../../../utils/AccountStore";
+import { v4 as uuid} from 'uuid';
+import supabaseClient from "@/supabase/supabase";
 
 export default function WorkoutRoutinesPage() {
   console.log("mounting workout routines page");
 
+  let sessionid=0;
+  let workoutID = 0;
+  let recentset = 0;
+  let recentreps = 0;
+  let recentweight = 0;
+  let recentworkoutname = 0;
+  const [state, setState] = useState([]);
   const user = useAccountStore((state) => state.user);
   const [modalVisible, setModalVisible] = useState(false);
   const [workout, setWorkout] = useState('squat');
@@ -13,15 +23,46 @@ export default function WorkoutRoutinesPage() {
   const [reps, setReps] = useState('');
   const [weight, setWeight] = useState('');
   const [workoutImage, setWorkoutImage] = useState(require("../../../../../assets/courage.jpeg")); // Default image
-  const [description, setDescription] = useState('');
+  const [recentWorkout, setRecentWorkout] = useState();
 
   const handleAddWorkout = () => {
     setModalVisible(true);
   };
 
-  const handleCloseModal = () => {
+
+  //randomize session ID
+  sessionid = Math.floor(Math.random() * 1000);
+
+ 
+  const handleCloseModal = async () => {
     // Save the workout, sets, and reps to your data store here:
     console.log('Exercise:', workout, '  # of sets:', sets, '  #of reps:', reps, '  weight:', weight);
+  
+    //if squat, workout_plan_id = 2, deadlift = 1, bench = 3
+    switch (workout) {
+      case 'squat':
+        workoutID = 2;
+        break;
+      case 'bench':
+        workoutID = 3;
+        break;
+      case 'deadlift':
+        workoutID = 1;
+        break;
+      default:
+        workoutID = 0;
+    }
+    // Insert workout data into Supabase 
+    const { data, error } = await supabaseClient.from('workout_sessions').insert([
+      { id: sessionid, user_id: user.id, workout_plan_id: workoutID, sets: sets, reps: reps, weight: weight }
+    ]);
+  
+    if (error) {
+      console.error('Error inserting workout: ', error.message);
+    } else {
+      console.log('Workout inserted successfully.');
+    }
+  
     setModalVisible(false);
   };
 
@@ -30,17 +71,12 @@ export default function WorkoutRoutinesPage() {
     switch (workout) {
       case 'squat':
         setWorkoutImage(require("../../../../../assets/squat.png"));
-        setDescription('Compound exercise that works the muscles in your lower body, including your quadriceps, hamstrings, glutes, and calves. It also works the muscles in your core and upper body.');
-        //add a description of the workout:
-
         break;
       case 'bench':
         setWorkoutImage(require("../../../../../assets/bench.jpg"));
-        setDescription('Compound exercise that works the muscles in your upper body, including your chest, shoulders, and triceps. It also works the muscles in your core and upper body.');
         break;
       case 'deadlift':
         setWorkoutImage(require("../../../../../assets/deadlift.webp"));
-        setDescription('Compound exercise that works the muscles in your lower body, including your hamstrings, glutes, and calves. It also works the muscles in your core and upper body.');
         break;
       default:
         setWorkoutImage(require("../../../../../assets/courage.jpeg")); // Default image
@@ -51,6 +87,45 @@ export default function WorkoutRoutinesPage() {
   useState(() => {
     updateWorkoutImage(workout);
   }, [workout]);
+
+  const [recentSet, setRecentSet] = useState(0);
+  const [recentReps, setRecentReps] = useState(0);
+  const [recentWeight, setRecentWeight] = useState(0);
+  const [workoutid, setWorkoutPlanId] = useState(0); // [1, 2, 3
+  const [recentWorkoutName, setRecentWorkoutName] = useState('');
+  
+  useEffect(() => {
+    const fetchWorkouts = async () => {
+      //find the most recent workout time and date
+      const { data: workoutData, error: workoutError } = await supabaseClient.from('workout_sessions').select('created_at').order('created_at', {ascending: false}).limit(1);
+
+
+      const { data: setData, error: setError } = await supabaseClient.from('workout_sessions').select('sets, reps, weight, workout_plan_id').eq('created_at', workoutData);      
+      //set recent workout data
+      if (setData && setData.length > 0) {
+        setRecentSet(setData[0].sets);
+        setRecentReps(setData[0].reps);
+        setRecentWeight(setData[0].weight);
+        setWorkoutPlanId(setData[0].workout_plan_id);
+      
+        if (setData[0].workout_plan_id !== undefined) {
+          const { data: workoutPlanData, error: workoutPlanError } = await supabaseClient.from('workout_plans').select('name').eq('id', workoutid);
+      
+          if (workoutPlanError) {
+            console.error('Error fetching workout plan:', workoutPlanError.message);
+            return;
+          }
+      
+          if (workoutPlanData && workoutPlanData.length > 0) {
+            setRecentWorkoutName(workoutPlanData[0].name);
+          }
+        }
+      }
+    };
+  
+    fetchWorkouts();
+  }, []);
+
 
   return (
     <View style={styles.rootContainer}>
@@ -65,6 +140,7 @@ export default function WorkoutRoutinesPage() {
             style={styles.workoutImage}
             source={workoutImage}
           />
+
 
           <Text style={styles.modalTitle}> Add Workout</Text>
           <View style={styles.modalContent}>
@@ -119,6 +195,15 @@ export default function WorkoutRoutinesPage() {
             source={require("../../../../../assets/notifications-icon.png")}
           />
         </TouchableOpacity>
+      </View>
+      <View style={styles.content}>
+
+        <Text>Most Recent Workout:</Text>
+        <Text>Workout: {recentworkoutname}</Text>
+        <Text># of Reps: {recentreps}</Text>
+        <Text>amount of weight: {recentweight}</Text>
+        <Text># of sets: {recentset}</Text>
+
       </View>
       <View style={styles.content}>
         <TouchableOpacity style={styles.logWorkoutButton} onPress={handleAddWorkout}>

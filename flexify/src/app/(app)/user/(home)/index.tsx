@@ -1,6 +1,12 @@
 import { View, Text, StyleSheet, Image } from "react-native";
 import { useAccountStore } from "@/utils/AccountStore";
 import React from "react";
+//import calendar
+import { Calendar } from 'react-native-calendars';
+
+import { Agenda } from 'react-native-calendars';
+
+
 
 export default function HomePage() {
   console.log("mounting index home page");
@@ -37,7 +43,10 @@ export default function HomePage() {
             source={require("../../../../../assets/notifications-icon.png")}
           />
         </View>
+
       </View>
+      <Calendar current = {'2024-04-18'} />
+
     </View>
   );
 }

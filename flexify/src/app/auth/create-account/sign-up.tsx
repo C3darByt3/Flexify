@@ -106,6 +106,66 @@ export default function SignUp() {
     return false;
   };
 
+
+  const validateInput = (): boolean => {
+    
+    if (name.length < 3 || name.length > 50) {
+      return false;
+    }
+
+    if (email.length < 3 || email.length > 50) {
+      return false;
+    }
+
+    if (password.length < 3 || password.length > 50) {
+      return false;
+    }
+
+    if (currPassword.length < 3 || currPassword.length > 50) {
+      return false;
+    }
+
+    if (!email.includes("@") || !email.includes(".")) {
+      return false;
+    }
+
+    if (email.includes("SELECT")|| email.includes("DROP")|| email.includes("DELETE")|| email.includes("UPDATE")|| email.includes("INSERT")||
+    email.includes("CREATE")|| email.includes("ALTER")|| email.includes("TRUNCATE")|| email.includes("TABLE")|| email.includes("DATABASE") ||
+    email.includes("WHERE") || email.includes("FROM") || email.includes("JOIN") || email.includes("INNER JOIN") || email.includes("OUTER JOIN") ||
+    email.includes("VIEW") || email.includes("HAVING") || email.includes("GROUP BY") || email.includes("ORDER BY") || email.includes("LIMIT") ||
+    email.includes("OFFSET") || email.includes("UNION") || email.includes("LIKE") || email.includes("IN") || email.includes("NOT IN"))
+    {
+      return false;
+    }
+
+    if (name.includes("SELECT")|| name.includes("DROP")|| name.includes("DELETE")|| name.includes("UPDATE")|| name.includes("INSERT")||
+    name.includes("CREATE")|| name.includes("ALTER")|| name.includes("TRUNCATE")|| name.includes("TABLE")|| name.includes("DATABASE") ||
+    name.includes("WHERE") || name.includes("FROM") || name.includes("JOIN") || name.includes("INNER JOIN") || name.includes("OUTER JOIN") ||
+    name.includes("VIEW") || name.includes("HAVING") || name.includes("GROUP BY") || name.includes("ORDER BY") || name.includes("LIMIT") ||
+    name.includes("OFFSET") || name.includes("UNION") || name.includes("LIKE") || name.includes("IN") || name.includes("NOT IN"))
+    {
+      return false;
+    }
+
+
+    if (password.includes("SELECT")|| password.includes("DROP")|| password.includes("DELETE")|| password.includes("UPDATE")|| password.includes("INSERT")||
+     password.includes("CREATE")|| password.includes("ALTER")|| password.includes("TRUNCATE")|| password.includes("TABLE")|| password.includes("DATABASE") ||
+     password.includes("WHERE") || password.includes("FROM") || password.includes("JOIN") || password.includes("INNER JOIN") || password.includes("OUTER JOIN") ||
+    password.includes("VIEW") || password.includes("HAVING") || password.includes("GROUP BY") || password.includes("ORDER BY") || password.includes("LIMIT") ||
+    password.includes("OFFSET") || password.includes("UNION") || password.includes("LIKE") || password.includes("IN") || password.includes("NOT IN"))
+    {
+      return false;
+    }
+  
+
+    else{
+    
+      console.log("input validation passed");
+      return true;
+    }    
+  };
+
+  
   //asynchrounous function to sign in with email
   const signUpWithEmail = async () => {
     setLoading(true);
@@ -118,7 +178,8 @@ export default function SignUp() {
       Alert.alert("Password cannot be empty");
       setLoading(false);
       console.log("sign up page: not loading");
-    } else {
+    } 
+    else {
       const { data, error } = await supabaseClient.auth.signUp({
         email,
         password,
@@ -156,7 +217,14 @@ export default function SignUp() {
       Alert.alert("Password cannot be empty");
       setLoading(false);
       console.log("sign up page: not loading");
-    } else {
+    }
+    if (validateInput() != true) 
+    {
+      Alert.alert("Your input is invalid. Please try again.");
+      setLoading(false);
+      console.log("input validation failed. not loading.");
+    }
+    else {
       router.push("/auth/create-account/account-setup");
     }
   };
@@ -169,6 +237,8 @@ export default function SignUp() {
         options={{
           title: "Sign up",
           headerTitle: "Email Sign Up",
+          headerStyle: { backgroundColor: "#F76E6E" },
+          headerTitleStyle: { color: "black" },
         }}
       />
       <View style={styles.header}>
@@ -187,7 +257,7 @@ export default function SignUp() {
       />
       <Text style={{ color: "black", alignSelf: "center" }}>
         Already signed up?{" "}
-        <Link style={{ color: "green" }} href="/auth/sign-in">
+        <Link style={{ color: "#F76E6E" }} href="/auth/sign-in">
           Sign In
         </Link>
       </Text>
@@ -207,18 +277,19 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
     height: "100%",
     width: "100%",
-    backgroundColor: "#f5f5f5",
+    backgroundColor: 'lightgrey',
   },
   header: {
     width: "100%",
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "center",
+    color: "#F76E6E",
     marginTop: 20,
     marginBottom: 30,
   },
   headerText: {
-    color: "#FF5A5F",
+    color: "#F76E6E",
     fontSize: 40,
     fontWeight: "800",
     textAlign: "center",
@@ -227,6 +298,7 @@ const styles = StyleSheet.create({
   inputWrapper: {
     width: "80%",
     marginVertical: 3,
+    color: "black",
   },
   inputText: {
     color: "black",

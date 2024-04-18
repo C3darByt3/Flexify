@@ -34,12 +34,16 @@ export default function Page() {
       <Text
         style={{
           alignSelf: "center",
+          alignContent: "center",
+          textAlign: "center",
+          fontSize: 16,
           flex: 0,
+          fontFamily: "Inter",
           paddingVertical: 10,
           marginVertical: "10%",
         }}
       >
-        Your data will be kept in our robust servers.
+      New to the gym? No problem.{'\n'}Experienced lifter? We got you covered.
       </Text>
       <View
         style={{
