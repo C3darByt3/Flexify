@@ -45,7 +45,6 @@ export default function HomePage() {
         </View>
 
       </View>
-      <Calendar current = {'2024-04-18'} />
 
     </View>
   );
