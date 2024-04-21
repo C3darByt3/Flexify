@@ -18,8 +18,8 @@ AppState.addEventListener("change", (state) => {
 //Sign in page
 const SignInPage: React.FC = () => {
     //Using AccountStore to manage state from global store.
-    const account = useUserBoundStore((state) => state.user);
-    const updateAccount = useUserBoundStore((state) => state.updateUser);
+    const account = useUserBoundStore((state) => state.account);
+    const updateAccount = useUserBoundStore((state) => state.updateAccount);
 
     const [error, setError] = useState(false);
     const [loading, setLoading] = useState(false);

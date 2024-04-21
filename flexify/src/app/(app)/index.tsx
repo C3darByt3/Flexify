@@ -4,30 +4,29 @@ import LoadingIndicator from "@/components/LoadingIndicator";
 import supabaseClient from "@/supabase/supabase";
 import {useUserBoundStore} from "@/utils/useUserBoundStore";
 import React, {useEffect} from "react";
-
+import {useWorkoutPlansStore} from "@/utils/useWorkoutPlansStore";
 //fetching user data from the database
 const fetchUser = async () => {
     const res = (await supabaseClient.auth.getSession()).data.session?.user;
-    console.log("user is: ", res);
+    //console.log("user is: ", res);
 
     return !res ? null : res;
 };
 
 //creating root page, WIP
 export default function AppPage() {
-    console.log("mounting app index page");
 
     //fetching user data from the global store
     const user = useUserBoundStore((state) => state.account);
     const setUser = useUserBoundStore((state) => state.updateAccount);
-    //const session = supabaseClient.auth.getUser();
+    const {addUserWorkoutPlan} = useWorkoutPlansStore((state) => state);
 
     //fetching user workout plans from the database
     const fetchUserWorkoutPlans = async () => {
-        console.log("fetching user workout plans");
+        //console.log("fetching user workout plans");
         try {
             const {data, error} = await supabaseClient
-                .from("workout_plans")
+                .from("routine_plans")
                 .select("*")
                 .eq("user_id", user.id)
                 .single();
@@ -47,16 +46,17 @@ export default function AppPage() {
                 queryFn: fetchUser,
             },
             {
-                queryKey: [user.id],
+                queryKey: ['routines'],
                 queryFn: fetchUserWorkoutPlans,
             },
         ],
     });
+    console.log(userWorkoutPlanQuery.data)
 
     useEffect(() => {
-        console.log("running useEffect");
+        //console.log("running useEffect");
         //updating user data in the global store
-        const updateUser = async () => {
+        const updateUserData = async () => {
             try {
                 if (userQuery.data) {
                     setUser({
@@ -64,20 +64,32 @@ export default function AppPage() {
                         id: userQuery.data.id,
                         email: userQuery.data.email,
                     });
+
                 }
             } catch (e) {
                 console.log(e);
             }
         };
-        updateUser();
-    }, [userQuery.data]);
+
+        const updateRoutinePlans = async () => {
+            try {
+                if (userWorkoutPlanQuery.data) {
+                    addUserWorkoutPlan([userWorkoutPlanQuery.data]);
+                }
+            } catch (e) {
+                console.log(e);
+            }
+        }
+        updateUserData();
+        updateRoutinePlans();
+    }, [userQuery.data, userWorkoutPlanQuery.data]);
 
     //console.log("user data is: ", data);
 
     if (userQuery.data) {
         return <Redirect href={`/user/`}/>;
     }
-    
+
 
     if (userQuery.isLoading) return <LoadingIndicator/>;
 }

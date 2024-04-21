@@ -1,0 +1,220 @@
+import {Image, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import React, {useEffect, useState} from "react";
+import {router, useLocalSearchParams} from "expo-router";
+import {useQuery} from "@tanstack/react-query";
+import LoadingIndicator from "@/components/LoadingIndicator";
+import {useWorkoutPlansStore} from "@/utils/useWorkoutPlansStore";
+import {useUserBoundStore} from "@/utils/useUserBoundStore";
+import {Exercise, Workout} from "@/types/WorkoutPlan";
+import supabaseClient from "@/supabase/supabase";
+
+let currExercise: Exercise = {
+    id: "1",
+    name: "",
+    instructions: "Instructions",
+    sets: 0,
+    reps: 0,
+};
+
+function pseudoUUID() {
+    return Math.random().toString(36).substring(2) + Date.now().toString(36);
+}
+
+let currWorkout: Workout | undefined;
+
+export default function BodyPartPage() {
+
+    //getting local params
+    const {bodyPart} = useLocalSearchParams();
+
+    const [isClicked, setIsClicked] = useState({});
+    const workoutPlans = useWorkoutPlansStore((state) => state.userWorkoutPlans);
+    const updateUserWorkoutPlan = useWorkoutPlansStore((state) => state.updateUserWorkoutPlan);
+    const {updateExercise} = useWorkoutPlansStore((state) => state);
+    const {addExercise} = useWorkoutPlansStore((state) => state);
+    const account = useUserBoundStore((state) => state.account);
+    const setAccount = useUserBoundStore((state) => state.setAccount);
+
+    const [sets, setSets] = useState('');
+    const [reps, setReps] = useState('');
+    const [weight, setWeight] = useState('');
+    let sessionid = '';
+
+    const findValidWorkout = () => {
+        currWorkout = Object.values(workoutPlans).find((workout) => workout.isEditable);
+        console.log('finding valid workout: ', currWorkout?.id)
+
+    }
+
+    const updateRoutinesTable = async () => {
+        const {data, error} = await supabaseClient
+            .from('routine_plans')
+            .insert([
+                {
+                    id: currWorkout?.id,
+                    user_id: account.id,
+                    name: currWorkout?.workoutName,
+                    description: currWorkout?.description
+                }
+            ]);
+        if (error) {
+            console.error('Error inserting workout: ', error.message);
+        } else {
+            console.log('Workout inserted successfully: ', data);
+        }
+
+    }
+
+    const updateExercisesTable = async () => {
+        const {data, error} = await supabaseClient
+            .from('exercises')
+            .insert([
+                {
+                    id: currExercise.id,
+                    routinekey: currWorkout?.id,
+                    name: currExercise.name,
+                    instructions: currExercise.instructions,
+                    sets: currExercise.sets,
+                    reps: currExercise.reps
+                }
+            ]);
+        if (error) {
+            console.error('Error inserting exercise: ', error.message);
+        } else {
+            console.log('Exercise inserted successfully: ', data);
+        }
+    }
+
+    sessionid = pseudoUUID();
+
+    //console.log('body part is:', bodyPart);
+    console.log('workout plans in global store:', workoutPlans);
+    console.log('currWorkout:', currWorkout);
+    console.log('currExercise:', currExercise);
+
+    const fetchBodyPartExercises = async () => {
+        const url = `https://exercisedb.p.rapidapi.com/exercises/bodyPart/${bodyPart}?limit=10`;
+        const options = {
+            method: 'GET',
+            headers: {
+                'X-RapidAPI-Key': '8542189d1cmsh97b63fe63e98362p1a7604jsnf97258eb8629',
+                'X-RapidAPI-Host': 'exercisedb.p.rapidapi.com'
+            }
+        };
+
+        try {
+            const response = await fetch(url, options);
+            const result = await response.json();
+            //console.log('result from API', result);
+            return result;
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    const {isLoading, data, error} = useQuery({
+        queryKey: [bodyPart],
+        queryFn: fetchBodyPartExercises
+    })
+
+    const handleIsClicked = (index) => {
+        setIsClicked(prevState => ({
+            ...prevState,
+            [index]: !prevState[index]
+        }));
+    }
+
+    useEffect(() => {
+        if (data) {
+            const initialState = data.reduce((acc, item, index) => {
+                acc[index] = true;
+                return acc;
+            }, {})
+            setIsClicked(initialState);
+        }
+    }, [data]);
+
+    const handleAddExercise = (index) => {
+        console.log('Exercise added');
+        //find the workout plan that is editable and add the exercise to it.
+        currExercise = {
+            ...currExercise,
+            name: data[index].name,
+            instructions: data[index].instructions[0],
+            id: data[index].id,
+        }
+
+
+        findValidWorkout();
+
+        if (currWorkout) {
+            console.log('updating workout plans and exercises')
+            addExercise(currWorkout.id, currExercise.id, currExercise);
+            updateUserWorkoutPlan(currWorkout.id, {isEditable: false});
+            updateRoutinesTable();
+            updateExercisesTable();
+        }
+        router.push('/(app)/user/(home)/routines');
+    }
+
+    if (isLoading) {
+        return <LoadingIndicator/>
+    }
+    return (
+        <ScrollView contentContainerStyle={styles.rootContainer}>
+            {<Text style={styles.headerText}>{bodyPart}</Text>}
+
+            {data.map((item, index) => (
+                <View style={styles.exerciseItem} onTouchEnd={() => handleIsClicked(index)} key={index}>
+                    <View style={{flexDirection: 'row', justifyContent: 'space-evenly'}}>
+                        <Image style={{flex: 0}} source={require('assets/ep_arrow-up-bold.png')}/>
+                        <Text style={{textAlign: 'center', flex: 1}}>
+                            {item.name}
+                        </Text>
+                    </View>
+
+                    {!isClicked[index] && (
+                        <View style={{alignItems: 'center', gap: 10}}>
+                            <Image source={{uri: item.gifUrl}} style={{width: 150, height: 150}}/>
+                            <Text style={{textAlign: 'center'}}>
+                                {item.instructions[0]}
+                            </Text>
+                            <Pressable style={styles.addExerciseBtn} onPress={() => handleAddExercise(index)}>
+                                <Text>Add Exercise</Text>
+                            </Pressable>
+                        </View>
+                    )}
+                </View>
+            ))}
+        </ScrollView>
+    );
+}
+
+const styles = StyleSheet.create({
+    rootContainer: {
+        flexDirection: "column",
+        alignItems: "center",
+        marginTop: 20,
+        paddingBottom: 36,
+    },
+    headerText: {
+        textAlign: 'center',
+        fontSize: 32,
+        fontWeight: "700",
+
+    },
+    exerciseItem: {
+        padding: 20,
+        width: '85%',
+        backgroundColor: 'white',
+        borderRadius: 8,
+        borderWidth: 1,
+        marginVertical: 5
+    },
+    addExerciseBtn: {
+        padding: 20,
+        backgroundColor: 'green',
+        borderRadius: 8,
+
+    }
+})
