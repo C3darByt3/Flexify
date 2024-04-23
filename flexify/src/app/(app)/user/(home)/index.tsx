@@ -1,65 +1,190 @@
-import { View, Text, StyleSheet, Image } from "react-native";
-import { useAccountStore } from "@/utils/AccountStore";
-import React from "react";
-//import calendar
-import { Calendar } from 'react-native-calendars';
+import React, { useState, useEffect, useRef } from 'react';
+import { View, Text, Modal, Image, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { Calendar, DateObject } from 'react-native-calendars';
+import supabaseClient from '@/supabase/supabase';
+import { Redirect } from 'expo-router';
+import { useNavigation } from '@react-navigation/native';
+import UserPage from '..';
 
-import { Agenda } from 'react-native-calendars';
+let workoutname = '';
+let workoutID = 0;
+const calComponent = () => {
+  const [selectedDay, setSelectedDay] = useState<DateObject | null>(null);
+  const [workoutSessions, setWorkoutSessions] = useState([]);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [WorkoutName, setWorkoutName] = useState('');
+
+  useEffect(() => {
+    const fetchWorkoutSessions = async () => {
+      if (selectedDay) {
+        const { dateString } = selectedDay;
+        const startOfDay = dateString + 'T00:00:00.000Z';
+        const endOfDay = dateString + 'T23:59:59.999Z';
+        const { data, error } = await supabaseClient
+          .from('workout_sessions')
+          .select('*')
+          .gte('date', startOfDay)
+          .lte('date', endOfDay);
+
+        if (error) {
+          console.error('Error fetching workouts:', error.message);
+        } else {
+          console.log('Fetched workout sessions:', data);
+          setWorkoutSessions(data || []);
+          setModalVisible(true);
+          
+        }
+      }  
+      
+    };
+
+    fetchWorkoutSessions();
+  }, [selectedDay]);
+
+  //depending on the ID of the workout we will assign different values to the wrokoutname
+
+  const handleDayPress = (day: DateObject) => {
+    setSelectedDay(day);
+  };
+
+
+const navigation = useNavigation();
+
+const createWorkoutSession = async () => {
+  // navigate to routines page
+  navigation.navigate('routines');
+};
 
 
 
-export default function HomePage() {
-  console.log("mounting index home page");
-  const user = useAccountStore((state) => state.user);
-  const setUser = useAccountStore((state) => state.updateUser);
-  console.log("user state is: ", user);
-  //console.log(setUser);
   return (
     <View style={styles.rootContainer}>
       <View style={styles.homeHeader}>
         <Image
-          style={{
-            backgroundColor: "black",
-            width: 54,
-            height: 54,
-            borderRadius: 50,
-            flex: 0,
-          }}
           source={require("../../../../../assets/courage.jpeg")}
-          width={24}
-          height={24}
-          resizeMethod="resize"
+          style={{  width: 50, height: 50,borderRadius: 25, position: 'relative', top: 0, right: 0, bottom: 0, left: 0,  }}
         />
-        <View
-          style={{ alignItems: "flex-start", flex: 1, paddingHorizontal: 26 }}
-        >
-          <Text>Welcome Back</Text>
-          <Text style={{ fontWeight: "bold", fontSize: 18 }}>
-            {user.full_name || "Full Name"}
-          </Text>
-        </View>
-        <View>
-          <Image
-            source={require("../../../../../assets/notifications-icon.png")}
-          />
-        </View>
-
+        <Text style={{ fontWeight: 'bold', fontSize: 24 }}>   Flexify </Text>
+        
       </View>
+      <View style = {{padding : 30}}>
+        <Text style={{ fontWeight: 'bold', fontSize: 18 }}>Click the calendar to see logged exercises!</Text>
+      </View >
+      <Calendar current="2024-04-01" onDayPress={handleDayPress} 
+      theme = {{
+        calendarBackground: 'gray',
+        textSectionTitleColor: '#b6c1cd',
+        textSectionTitleDisabledColor: '#d9e1e8',
+        selectedDayBackgroundColor: '#light-gray',
+        selectedDayTextColor: '#F76E6E',
+        todayTextColor: '#F76E6E',
+        arrowColor: '#F76E6E',
+        disabledArrowColor: '#d9e1e8',
+        monthTextColor: '#F76E6E',
+        indicatorColor: '#F76E6E',
+        textDayFontFamily: 'monospace',
+        textMonthFontFamily: 'monospace',
+        textDayHeaderFontFamily: 'monospace',
 
+      }}/>
+      <Modal visible={modalVisible} onRequestClose={() => setModalVisible(false)} transparent animationType="slide">
+        <View style={styles.modalContainer}>
+          <View style={styles.modalHeader}>
+            <TouchableOpacity style={styles.modalCloseButton} onPress={() => setModalVisible(false)}>
+              <Text style={styles.modalCloseButtonText}>X</Text>
+            </TouchableOpacity>
+          </View>
+          <ScrollView contentContainerStyle={styles.scrollView}>
+            <View style={styles.modalContent}>
+            <View style={{ padding: 20, borderBottomWidth: 1,  }}>
+              <Text style={{ fontSize: 18, fontWeight: 'bold' }}>Sessions for {selectedDay?.dateString}:</Text>
+            </View>              
+            {workoutSessions.map((session, index) => (
+                 
+                <View key={index} style={styles.workoutSession}>
+                    
+                  <Text style={styles.workoutSessionTitle}>Workout #{index + 1}</Text>
+                  
+                  <Text>Workout Name: {session.workout_plan_id}</Text>
+                  <Text>Weight: {session.weight} lbs</Text>
+                  <Text>Sets: {session.sets}</Text>
+                  <Text>Reps: {session.reps}</Text>
+                </View>
+              ))}
+            </View>
+          </ScrollView>
+        </View>
+      </Modal>
+      <TouchableOpacity onPress={createWorkoutSession}>
+        <View style = {styles.rerouteToRoutinesButton}>
+        <Text style={styles.rerouteToRoutinesButtonText}>Create Workout Session</Text>
+        </View>
+      </TouchableOpacity>
     </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
+  rerouteToRoutinesButton: {
+    color: '#F76E6E',
+    backgroundColor: '#F76E6E',
+    padding: 10,
+    borderRadius: 10,
+
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  rerouteToRoutinesButtonText: {
+    color: 'white',
+    fontWeight: 'bold',
+  },
   rootContainer: {
-    alignItems: "center",
-    paddingTop: 60,
-    paddingHorizontal: 26,
-    height: "100%",
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   homeHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    width: "100%",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  },
+  modalHeader: {
+    position: 'absolute',
+    top: 50,
+    right: 20,
+  },
+  modalCloseButton: {
+    backgroundColor: 'white',
+    borderRadius: 20,
+    padding: 8,
+  },
+  modalCloseButtonText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  modalContent: {
+    backgroundColor: 'white',
+    padding: 20,
+    borderRadius: 10,
+  },
+  workoutSession: {
+    marginBottom: 20,
+  },
+  workoutSessionTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginBottom: 10,
+  },
+  scrollView: {
+    flexGrow: 1,
+    justifyContent: 'center',
   },
 });
+
+export default calComponent;
