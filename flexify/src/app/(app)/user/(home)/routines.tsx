@@ -230,14 +230,18 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   logWorkoutButton: {
-    width: '100%',
-    padding: 10,
+    color: '#F76E6E',
     backgroundColor: '#F76E6E',
-    borderRadius: 4,
-    alignSelf: 'flex-end',
+    padding: 10,
+    borderRadius: 10,
+    position: 'relative',
+    bottom: -50,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   logWorkoutButtonText: {
-    color: 'black',
+    color: 'white',
+    fontWeight: 'bold',
     fontSize: 16,
   },
   
@@ -270,7 +274,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalButtonText: {
-    color: 'black',
+    color: 'white',
+    fontWeight: 'bold',
     fontSize: 16,
   },
   profileImage: {
