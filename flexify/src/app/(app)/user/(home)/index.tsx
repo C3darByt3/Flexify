@@ -70,23 +70,33 @@ const createWorkoutSession = async () => {
       <View style = {{padding : 30}}>
         <Text style={{ fontWeight: 'bold', fontSize: 18 }}>Click the calendar to see logged exercises!</Text>
       </View >
-      <Calendar current="2024-04-01" onDayPress={handleDayPress} 
-      theme = {{
-        calendarBackground: 'gray',
-        textSectionTitleColor: '#b6c1cd',
-        textSectionTitleDisabledColor: '#d9e1e8',
-        selectedDayBackgroundColor: '#light-gray',
-        selectedDayTextColor: '#F76E6E',
-        todayTextColor: '#F76E6E',
-        arrowColor: '#F76E6E',
-        disabledArrowColor: '#d9e1e8',
-        monthTextColor: '#F76E6E',
-        indicatorColor: '#F76E6E',
-        textDayFontFamily: 'monospace',
-        textMonthFontFamily: 'monospace',
-        textDayHeaderFontFamily: 'monospace',
-
-      }}/>
+      <Calendar
+  current="2024-04-01"
+  onDayPress={handleDayPress}
+  theme={{
+    backgroundColor: '#ffffff',
+    calendarBackground: '#ffffff',
+    textSectionTitleColor: '#333333',
+    textSectionTitleDisabledColor: '#333333',
+    selectedDayBackgroundColor: 'black',
+    selectedDayTextColor: '#C0C0C0',
+    todayTextColor: '#F76E6E',
+    dayTextColor: '#black',
+    textDisabledColor: '#c0c0c0',
+    dotColor: '#F76E6E',
+    selectedDotColor: '#716d6d',
+    arrowColor: '#F76E6E',
+    monthTextColor: '716d6d',
+    indicatorColor: '716d6d',
+    textDayFontWeight: '300',
+    textMonthFontWeight: 'bold',
+    textDayHeaderFontWeight: '300',
+    textDayFontSize: 16,
+    textMonthFontSize: 16,
+    textDayHeaderFontSize: 16
+    
+  }}
+/>
       <Modal visible={modalVisible} onRequestClose={() => setModalVisible(false)} transparent animationType="slide">
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
