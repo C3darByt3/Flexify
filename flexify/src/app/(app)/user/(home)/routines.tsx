@@ -50,13 +50,16 @@ export default function WorkoutRoutinesPage() {
                 ) : (
                     <FlatList
                         data={Object.keys(workoutPlans)}
-                        style={{width: '100%', backgroundColor: 'red'}}
+                        style={{width: '100%'}}
                         renderItem={({item: key}) => (
                             <View style={{
                                 flexDirection: 'column',
-                                backgroundColor: 'green',
+                                backgroundColor: 'white',
                                 width: '100%',
-                                padding: 10,
+                                paddingHorizontal: 10,
+                                paddingVertical: 12,
+                                borderRadius: 8,
+                                marginVertical: 10,
                             }}>
                                 <Text>{workoutPlans[key].workoutName}</Text>
                                 <Text>{workoutPlans[key].description}</Text>

@@ -1,4 +1,4 @@
-import {Image, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import React, {useEffect, useState} from "react";
 import {router, useLocalSearchParams} from "expo-router";
 import {useQuery} from "@tanstack/react-query";
@@ -6,6 +6,7 @@ import LoadingIndicator from "@/components/LoadingIndicator";
 import {useWorkoutPlansStore} from "@/utils/useWorkoutPlansStore";
 import {useUserBoundStore} from "@/utils/useUserBoundStore";
 import {Exercise, Workout} from "@/types/WorkoutPlan";
+import {v4 as uuid} from "uuid";
 import supabaseClient from "@/supabase/supabase";
 
 let currExercise: Exercise = {
@@ -70,7 +71,8 @@ export default function BodyPartPage() {
             .from('exercises')
             .insert([
                 {
-                    id: currExercise.id,
+                    id: uuid(),
+                    exerciseapiid: currExercise.id,
                     routinekey: currWorkout?.id,
                     name: currExercise.name,
                     instructions: currExercise.instructions,
@@ -134,7 +136,7 @@ export default function BodyPartPage() {
         }
     }, [data]);
 
-    const handleAddExercise = (index) => {
+    const handleAddExercise = async (index) => {
         console.log('Exercise added');
         //find the workout plan that is editable and add the exercise to it.
         currExercise = {
@@ -142,6 +144,9 @@ export default function BodyPartPage() {
             name: data[index].name,
             instructions: data[index].instructions[0],
             id: data[index].id,
+            sets: Number(sets),
+            reps: Number(reps),
+            weight: Number(weight),
         }
 
 
@@ -151,8 +156,8 @@ export default function BodyPartPage() {
             console.log('updating workout plans and exercises')
             addExercise(currWorkout.id, currExercise.id, currExercise);
             updateUserWorkoutPlan(currWorkout.id, {isEditable: false});
-            updateRoutinesTable();
-            updateExercisesTable();
+            await updateRoutinesTable();
+            await updateExercisesTable();
         }
         router.push('/(app)/user/(home)/routines');
     }
@@ -165,8 +170,9 @@ export default function BodyPartPage() {
             {<Text style={styles.headerText}>{bodyPart}</Text>}
 
             {data.map((item, index) => (
-                <View style={styles.exerciseItem} onTouchEnd={() => handleIsClicked(index)} key={index}>
-                    <View style={{flexDirection: 'row', justifyContent: 'space-evenly'}}>
+                <View style={styles.exerciseItem} key={index}>
+                    <View onTouchEnd={() => handleIsClicked(index)}
+                          style={{flexDirection: 'row', justifyContent: 'space-evenly'}}>
                         <Image style={{flex: 0}} source={require('assets/ep_arrow-up-bold.png')}/>
                         <Text style={{textAlign: 'center', flex: 1}}>
                             {item.name}
@@ -179,7 +185,25 @@ export default function BodyPartPage() {
                             <Text style={{textAlign: 'center'}}>
                                 {item.instructions[0]}
                             </Text>
-                            <Pressable style={styles.addExerciseBtn} onPress={() => handleAddExercise(index)}>
+                            <TextInput
+                                style={styles.modalInput}
+                                placeholder="Enter number of sets"
+                                keyboardType="numeric"
+                                onChangeText={(text) => setSets(text)}
+                            />
+                            <TextInput
+                                style={styles.modalInput}
+                                placeholder="Enter number of reps"
+                                keyboardType="numeric"
+                                onChangeText={(text) => setReps(text)}
+                            />
+                            <TextInput
+                                style={styles.modalInput}
+                                placeholder="Enter weight"
+                                keyboardType="numeric"
+                                onChangeText={(text) => setWeight(text)}
+                            />
+                            <Pressable style={styles.modalButton} onPress={() => handleAddExercise(index)}>
                                 <Text>Add Exercise</Text>
                             </Pressable>
                         </View>
@@ -216,5 +240,21 @@ const styles = StyleSheet.create({
         backgroundColor: 'green',
         borderRadius: 8,
 
-    }
+    },
+    modalInput: {
+        width: '100%',
+        height: 40,
+        borderColor: 'black',
+        borderWidth: 1,
+        marginBottom: 20,
+        padding: 10,
+        borderRadius: 7,
+    },
+    modalButton: {
+        width: '100%',
+        padding: 10,
+        backgroundColor: '#F76E6E',
+        borderRadius: 6,
+        alignItems: 'center',
+    },
 })

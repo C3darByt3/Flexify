@@ -20,7 +20,7 @@ export default function AppPage() {
     const user = useUserBoundStore((state) => state.account);
     const setUser = useUserBoundStore((state) => state.updateAccount);
     const {addUserWorkoutPlan} = useWorkoutPlansStore((state) => state);
-
+    const [isUserFetched, setIsUserFetched] = React.useState(false);
     //fetching user workout plans from the database
     const fetchUserWorkoutPlans = async () => {
         //console.log("fetching user workout plans");
@@ -46,7 +46,7 @@ export default function AppPage() {
                 queryFn: fetchUser,
             },
             {
-                queryKey: ['routines'],
+                queryKey: ['change later'],
                 queryFn: fetchUserWorkoutPlans,
             },
         ],
@@ -59,6 +59,8 @@ export default function AppPage() {
         const updateUserData = async () => {
             try {
                 if (userQuery.data) {
+                    //setIsUserFetched(true);
+
                     setUser({
                         ...user,
                         id: userQuery.data.id,

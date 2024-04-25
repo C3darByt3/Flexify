@@ -4,6 +4,7 @@ export interface Exercise {
     instructions: string;
     sets: number;
     reps: number;
+    weight: number;
 }
 
 export interface Workout {
