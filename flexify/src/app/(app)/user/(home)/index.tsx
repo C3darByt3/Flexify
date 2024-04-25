@@ -97,7 +97,7 @@ const createWorkoutSession = async () => {
     
   }}
 />
-      <Modal visible={modalVisible} onRequestClose={() => setModalVisible(false)} transparent animationType="slide">
+      <Modal  visible={modalVisible} onRequestClose={() => setModalVisible(false)} transparent animationType="slide">
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <TouchableOpacity style={styles.modalCloseButton} onPress={() => setModalVisible(false)}>

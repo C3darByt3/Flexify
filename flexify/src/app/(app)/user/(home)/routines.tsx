@@ -1,20 +1,17 @@
 import React, { useState } from "react";
 import { useEffect } from "react";
 import { Picker } from "@react-native-picker/picker";
-import { Modal, TextInput, View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
+import { Modal, TextInput, View, Text, StyleSheet, TouchableOpacity, Image, TextComponent } from "react-native";
 import { useAccountStore } from "../../../../utils/AccountStore";
-import { v4 as uuid} from 'uuid';
 import supabaseClient from "@/supabase/supabase";
+import { Linking, Button } from 'react-native';
+
 
 export default function WorkoutRoutinesPage() {
   console.log("mounting workout routines page");
 
   let sessionid=0;
   let workoutID = 0;
-  let recentset = 0;
-  let recentreps = 0;
-  let recentweight = 0;
-  let recentworkoutname = 0;
   const [state, setState] = useState([]);
   const user = useAccountStore((state) => state.user);
   const [modalVisible, setModalVisible] = useState(false);
@@ -23,7 +20,6 @@ export default function WorkoutRoutinesPage() {
   const [reps, setReps] = useState('');
   const [weight, setWeight] = useState('');
   const [workoutImage, setWorkoutImage] = useState(require("../../../../../assets/courage.jpeg")); // Default image
-  const [recentWorkout, setRecentWorkout] = useState();
 
   const handleAddWorkout = () => {
     setModalVisible(true);
@@ -142,15 +138,29 @@ export default function WorkoutRoutinesPage() {
           />
 
 
-          <Text style={styles.modalTitle}> Add Workout</Text>
+          <Text style={styles.modalTitle}> Add Exercise </Text>
           <View style={styles.modalContent}>
+            
+
+              <TouchableOpacity
+              
+              style={styles.modalButton}
+              onPress={() => Linking.openURL('https://www.youtube.com/watch?v=vcBig73ojpE&list=PLp4G6oBUcv8yGQifkb4p_ZOoACPnYslx9&pp=iAQB')}
+              >
+              <Text style={styles.modalButtonText}>I need help with form!</Text>
+              </TouchableOpacity>
             <Picker
-              selectedValue={workout}
               style={styles.modalInput}
               onValueChange={(itemValue) => {
                 setWorkout(itemValue);
                 updateWorkoutImage(itemValue); // Update workout image when workout changes
               }}
+              selectedValue={workout}
+              dropdownIconColor="black"
+              //show selected option in picker
+              
+
+
             >
               <Picker.Item label="Squat" value="squat" />
               <Picker.Item label="Bench" value="bench" />
@@ -186,24 +196,12 @@ export default function WorkoutRoutinesPage() {
           style={styles.profileImage}
           source={require("../../../../../assets/courage.jpeg")}
         />
-        <View style={styles.userInfo}>
-          <Text>Welcome Back</Text>
-          <Text style={styles.fullName}>{user.full_name || "Full Name"}</Text>
-        </View>
-        <TouchableOpacity style={styles.notificationIcon}>
-          <Image
-            source={require("../../../../../assets/notifications-icon.png")}
-          />
-        </TouchableOpacity>
+
       </View>
       <View style={styles.content}>
 
-        <Text>Most Recent Workout:</Text>
-        <Text>Workout: {recentworkoutname}</Text>
-        <Text># of Reps: {recentreps}</Text>
-        <Text>amount of weight: {recentweight}</Text>
-        <Text># of sets: {recentset}</Text>
-
+        <Text> Jesse is working on this </Text>
+       <Text> if he doesnt finish it we can put a graph</Text>
       </View>
       <View style={styles.content}>
         <TouchableOpacity style={styles.logWorkoutButton} onPress={handleAddWorkout}>
@@ -282,6 +280,11 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 25,
+    //top left corner
+    position: 'absolute',
+    top: 20,
+    left: -150,
+
   },
   userInfo: {
     marginLeft: 10,
