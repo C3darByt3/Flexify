@@ -9,7 +9,7 @@ import {Exercise} from "@/types/WorkoutPlan";
 //fetching user data from the database
 const fetchUser = async () => {
     const res = (await supabaseClient.auth.getSession()).data.session?.user;
-    console.log("user is: ", res);
+    //console.log("user is: ", res);
     return !res ? null : res;
 };
 
@@ -32,9 +32,9 @@ export default function AppPage() {
             const {data, error} = await supabaseClient
                 .from("routine_plans")
                 .select("*")
-                .eq("user_id", '9e52b43e-6014-43de-ab5f-d50e7834c1ec');
+                .eq("user_id", user.id);
 
-            console.log("routines plan data is: ", data);
+            //console.log("routines plan data is: ", data);
             return !data ? null : data;
         } catch (e) {
             console.log(e);
@@ -47,12 +47,12 @@ export default function AppPage() {
                 .from("exercises")
                 .select("*")
                 .eq('routinekey', routineKey);
-            console.log('exercise data is: ', data, 'for routine key: ', routineKey);
+            //console.log('exercise data is: ', data, 'for routine key: ', routineKey);
 
             if (data && data.length > 0) {
                 //iterating and returning exercise objects from data
                 return data.map((exercise) => {
-                    console.log('current exercise is: ', exercise);
+                    //console.log('current exercise is: ', exercise);
                     return {
                         id: exercise.id,
                         name: exercise.name,
@@ -81,6 +81,7 @@ export default function AppPage() {
             {
                 queryKey: [routinePlans],
                 queryFn: fetchUserWorkoutPlans,
+                enabled: !!user.id,
             },
         ],
     });

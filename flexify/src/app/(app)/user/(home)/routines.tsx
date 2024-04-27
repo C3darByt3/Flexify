@@ -5,10 +5,8 @@ import {useWorkoutPlansStore} from "@/utils/useWorkoutPlansStore";
 import {router} from "expo-router";
 
 export default function WorkoutRoutinesPage() {
-    //console.log("mounting workout routines page");
 
     const account = useUserBoundStore((state) => state.account);
-
     //fetching user profile data from the global store.
     const profile = useUserBoundStore((state) => state.profile);
     const updateProfile = useUserBoundStore((state) => state.updateProfile);
@@ -19,6 +17,11 @@ export default function WorkoutRoutinesPage() {
     const handleRoutineItemPage = (action: string) => {
         // Navigating to the routine item page
         router.push(`/(app)/user/${action}`);
+    }
+
+    const handleUpdateRoutine = (index: string) => {
+        //Navigating to the routine item page with the index of the routine to be updated
+        router.push(`/(app)/user/${workoutPlans[index].id}`)
     }
 
     console.log("at routines page: workout plan>", workoutPlans);
@@ -57,20 +60,11 @@ export default function WorkoutRoutinesPage() {
                                 backgroundColor: 'white',
                                 width: '100%',
                                 paddingHorizontal: 10,
-                                paddingVertical: 12,
+                                paddingVertical: 16,
                                 borderRadius: 8,
                                 marginVertical: 10,
-                            }}>
+                            }} onTouchStart={() => handleUpdateRoutine(key)}>
                                 <Text>{workoutPlans[key].workoutName}</Text>
-                                <Text>{workoutPlans[key].description}</Text>
-                                {workoutPlans[key].exercises.map((exercise) => (
-                                    <View key={exercise.id} style={{width: '100%'}}>
-                                        <Text>{exercise.name}</Text>
-                                        <Text>{exercise.instructions}</Text>
-                                        <Text>{exercise.sets}</Text>
-                                        <Text>{exercise.reps}</Text>
-                                    </View>
-                                ))}
                             </View>
                         )}
                         keyExtractor={(item) => item}

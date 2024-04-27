@@ -15,6 +15,7 @@ let currExercise: Exercise = {
     instructions: "Instructions",
     sets: 0,
     reps: 0,
+    weight: 0
 };
 
 function pseudoUUID() {
@@ -50,7 +51,7 @@ export default function BodyPartPage() {
     const updateRoutinesTable = async () => {
         const {data, error} = await supabaseClient
             .from('routine_plans')
-            .insert([
+            .upsert([
                 {
                     id: currWorkout?.id,
                     user_id: account.id,
@@ -90,7 +91,7 @@ export default function BodyPartPage() {
     sessionid = pseudoUUID();
 
     //console.log('body part is:', bodyPart);
-    console.log('workout plans in global store:', workoutPlans);
+    //console.log('routine plans in global store:', workoutPlans);
     console.log('currWorkout:', currWorkout);
     console.log('currExercise:', currExercise);
 

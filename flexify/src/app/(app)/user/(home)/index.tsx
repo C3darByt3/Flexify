@@ -13,7 +13,7 @@ export default function HomePage() {
     const {addUserWorkoutPlan} = useWorkoutPlansStore();
     const {updateUserWorkoutPlan} = useWorkoutPlansStore();
     const {updateExercise} = useWorkoutPlansStore();
-    console.log("user workout plans are: ", userWorkoutPlans);
+    //console.log("user workout plans are: ", userWorkoutPlans);
     console.log("account state is: ", account);
 
     if (Object.keys(userWorkoutPlans).length !== 0) {
