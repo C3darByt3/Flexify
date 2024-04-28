@@ -1,5 +1,6 @@
 import {Stack} from "expo-router";
 import {useUserBoundStore} from "@/utils/useUserBoundStore";
+import BackBtn from "@/components/BackBtn";
 import React from "react";
 
 export default function HomePageLayout() {
@@ -7,15 +8,38 @@ export default function HomePageLayout() {
     const user = useUserBoundStore((state) => state.account)
     const setUser = useUserBoundStore((state) => state.updateAccount);
 
-    console.log("mounting home page layout");
-    console.log("at user layout, user is: ", user);
+    //console.log("at user layout, user is: ", user);
 
     return (
-        <Stack>
-            <Stack.Screen name="(home)" options={{headerShown: false}}/>
+        <Stack screenOptions={{
+            headerBackTitleVisible: true,
+            headerBackTitle: 'Back',
+        }}>
+            <Stack.Screen name="(home)" options={{headerShown: false, headerBackTitleVisible: false}}/>
             <Stack.Screen
                 name="workout_setup"
                 options={{headerTitle: "Plan Setup"}}
+            />
+            <Stack.Screen name={'[routineItem]'} options={{
+                headerShown: true,
+                headerLeft: () => (
+                    <BackBtn/>
+
+                )
+            }}/>
+            <Stack.Screen
+                name={'exercise/[bodyPart]'}
+                options={{
+                    headerShown: true,
+                    headerBackVisible: true,
+                }}
+            />
+            <Stack.Screen
+                name={'modal'}
+                options={{
+                    presentation: 'modal',
+                    headerShown: false,
+                }}
             />
         </Stack>
     );

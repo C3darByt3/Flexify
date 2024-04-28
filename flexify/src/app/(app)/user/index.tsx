@@ -1,11 +1,11 @@
 import React from "react";
-import { View, Text } from "react-native";
+import {Text, View} from "react-native";
 
 //TODO: Remove this later. Placeholder for now.
 export default function UserPage() {
-  return (
-    <View>
-      <Text>User Page</Text>
-    </View>
-  );
+    return (
+        <View>
+            <Text>User Page</Text>
+        </View>
+    );
 }

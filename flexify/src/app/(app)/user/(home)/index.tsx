@@ -1,14 +1,50 @@
 import {Image, StyleSheet, Text, View} from "react-native";
 import {useUserBoundStore} from "@/utils/useUserBoundStore";
-import React from "react";
+import {useWorkoutPlansStore} from "@/utils/useWorkoutPlansStore";
+import React, {useEffect} from "react";
 
 export default function HomePage() {
     console.log("mounting index home page");
     const account = useUserBoundStore((state) => state.account);
     const updateAccount = useUserBoundStore((state) => state.updateAccount);
 
+    //testing the workout plans store
+    const {userWorkoutPlans} = useWorkoutPlansStore();
+    const {addUserWorkoutPlan} = useWorkoutPlansStore();
+    const {updateUserWorkoutPlan} = useWorkoutPlansStore();
+    const {updateExercise} = useWorkoutPlansStore();
+    //console.log("user workout plans are: ", userWorkoutPlans);
     console.log("account state is: ", account);
-    //console.log(setUser);
+
+    if (Object.keys(userWorkoutPlans).length !== 0) {
+        //console.log(userWorkoutPlans["123"].exercises);
+
+    }
+
+    useEffect(() => {
+        const updateStuff = () => {
+            addUserWorkoutPlan({
+                id: "123",
+                userId: "1",
+                workoutName: "New Workout",
+                description: "New Workout Description",
+                exercises: [],
+                isEditable: true,
+            });
+            updateUserWorkoutPlan("123", {
+                workoutName: "updated workout name"
+            });
+            updateExercise('123', '1', {
+                name: 'updating the exercise name',
+                instructions: 'Exercise Instructions',
+                sets: 3,
+                reps: 10
+            });
+
+        }
+        //updateStuff();
+    }, [])
+
     return (
         <View style={styles.rootContainer}>
             <View style={styles.homeHeader}>
