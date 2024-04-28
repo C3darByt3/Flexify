@@ -1,9 +1,10 @@
-import {Pressable, ScrollView, StyleSheet, Text, TextInput, View} from "react-native";
+import {FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from "react-native";
 import React, {useEffect, useState} from "react";
 import {router, useLocalSearchParams} from "expo-router";
-import {Workout} from "@/types/WorkoutPlan";
+import {Exercise, Workout} from "@/types/WorkoutPlan";
 import {useUserBoundStore} from "@/utils/useUserBoundStore";
 import {useWorkoutPlansStore} from "@/utils/useWorkoutPlansStore";
+import supabaseClient from "@/supabase/supabase";
 import {v4 as uuid} from "uuid";
 
 let workoutObj: Workout = {
@@ -29,6 +30,13 @@ export default function AddRoutinePage() {
     const {updateUserWorkoutPlan} = useWorkoutPlansStore();
     const profile = useUserBoundStore((state) => state.profile);
     const account = useUserBoundStore((state) => state.account);
+    let sessionid = 0;
+
+    //randomize session ID
+    const generateSessionId = (): number => {
+        return Math.floor(Math.random() * 1000);
+    }
+
 
     const [routineObj, setRoutineObj] = useState<Workout>({
         userId: account.id,
@@ -39,6 +47,7 @@ export default function AddRoutinePage() {
         isEditable: true,
     })
 
+    //TODO: remove this later, perhaps workoutObj should be removed.
     if (routineItem === 'add') {
         console.log('adding workout plan id to obj');
         workoutObj = {
@@ -49,6 +58,43 @@ export default function AddRoutinePage() {
 
 
     }
+
+    const handleLogWorkouts = async () => {
+
+        const currentDate = new Date();
+
+        try {
+            console.log('attempting to log workout: ', routineObj)
+            const exercisePromises = routineObj.exercises.map(async (exercise: Exercise) => {
+                console.log('logging exercise:', exercise);
+                const {data, error} = await supabaseClient
+                    .from('routine_sessions')
+                    .insert([
+                        {
+                            id: generateSessionId(),
+                            user_id: account.id,
+                            routine_plans_id: routineObj.id,
+                            start_time: currentDate,
+                            end_time: currentDate,
+                            name: exercise.name,
+                            sets: exercise.sets,
+                            reps: exercise.reps,
+                            weight: exercise.weight,
+
+                        }
+                    ]);
+                if (error) {
+                    console.log('error logging exercise:', error);
+                    throw error;
+                }
+                console.log('logged exercise:', data);
+            });
+            await Promise.all(exercisePromises);
+        } catch (e) {
+            console.log('error logging workout:', e);
+        }
+
+    };
 
     console.log('routine plan:', routineObj);
 
@@ -125,49 +171,43 @@ export default function AddRoutinePage() {
         )
     }
 
-
     return (
-        <ScrollView contentContainerStyle={styles.rootContainer}>
+        <View style={styles.rootContainer}>
             <View>
                 <Text style={{fontSize: 24, fontWeight: "700", marginBottom: 20}}
                 >{routineObj.workoutName}</Text>
             </View>
-
-
-            <View style={styles.container}>
-                {routineObj.exercises.length > 0 ?
-                    routineObj.exercises.map((exercise) => {
-                        return (
-                            <View style={styles.exerciseView} key={exercise.id}>
-                                <Text style={{
-                                    alignSelf: 'center',
-                                    fontSize: 16,
-                                    padding: 6,
-                                    fontWeight: '500'
-                                }}>{exercise.name}</Text>
-                                <Text>{exercise.instructions}</Text>
-                                <Text>Sets: {exercise.sets}</Text>
-                                <Text>Reps: {exercise.reps}</Text>
-                                <Text>Weight: {exercise.weight}</Text>
-                            </View>
-                        )
-
-                    }) : (
-                        <View style={{justifyContent: 'center', alignItems: 'center', padding: 20}}>
-                            <Text>No exercises added.</Text>
-                        </View>
-                    )
+            <FlatList
+                data={routineObj.exercises}
+                renderItem={({item: exercise}) => (
+                    <View style={styles.exerciseView} key={exercise.id}>
+                        <Text style={{
+                            alignSelf: 'center',
+                            fontSize: 16,
+                            padding: 6,
+                            fontWeight: '500'
+                        }}>{exercise.name}</Text>
+                        <Text>{exercise.instructions}</Text>
+                        <Text>Sets: {exercise.sets}</Text>
+                        <Text>Reps: {exercise.reps}</Text>
+                        <Text>Weight: {exercise.weight}</Text>
+                    </View>
+                )}
+                keyExtractor={(item) => item.id}
+                contentContainerStyle={styles.container}
+                ListEmptyComponent={
+                    <View style={{justifyContent: 'center', alignItems: 'center', padding: 20}}>
+                        <Text>No exercises added.</Text>
+                    </View>
                 }
-
-            </View>
-
-            {/*Render added exercises here.*/}
-
+            />
             <Pressable style={styles.addExerciseBtn} onPress={handleAddWorkout}>
                 <Text style={{color: "red"}}>Add Exercise</Text>
             </Pressable>
-
-        </ScrollView>
+            <Pressable style={styles.addExerciseBtn} onPress={handleLogWorkouts}>
+                <Text style={{color: "blue"}}>Log workout for today</Text>
+            </Pressable>
+        </View>
     )
 }
 
@@ -177,13 +217,20 @@ const styles = StyleSheet.create({
         alignItems: "center",
         height: "100%",
         marginHorizontal: 26,
-        
+        paddingBottom: '5%'
     },
     container: {
         width: '100%',
         gap: 14
     },
     addExerciseBtn: {
+        backgroundColor: "white",
+        width: '100%',
+        borderRadius: 8,
+        padding: 15,
+        marginTop: 20,
+    },
+    logWorkoutBtn: {
         backgroundColor: "white",
         width: '100%',
         borderRadius: 8,
