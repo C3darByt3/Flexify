@@ -8,6 +8,7 @@ import {useUserBoundStore} from "@/utils/useUserBoundStore";
 import {Exercise, Workout} from "@/types/WorkoutPlan";
 import {v4 as uuid} from "uuid";
 import supabaseClient from "@/supabase/supabase";
+import {RAPID_API_EXERCISEDB_KEY} from '@env';
 
 let currExercise: Exercise = {
     id: "1",
@@ -100,7 +101,7 @@ export default function BodyPartPage() {
         const options = {
             method: 'GET',
             headers: {
-                'X-RapidAPI-Key': '8542189d1cmsh97b63fe63e98362p1a7604jsnf97258eb8629',
+                'X-RapidAPI-Key': RAPID_API_EXERCISEDB_KEY,
                 'X-RapidAPI-Host': 'exercisedb.p.rapidapi.com'
             }
         };

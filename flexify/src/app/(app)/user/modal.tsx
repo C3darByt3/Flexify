@@ -3,6 +3,7 @@ import {router} from "expo-router";
 import LoadingIndicator from "@/components/LoadingIndicator";
 import React, {useState} from "react";
 import {useQuery} from "@tanstack/react-query";
+import {RAPID_API_EXERCISEDB_KEY} from "@env";
 
 export default function Modal() {
     console.log('mounting modal')
@@ -23,7 +24,7 @@ export default function Modal() {
         const options = {
             method: 'GET',
             headers: {
-                'X-RapidAPI-Key': '8542189d1cmsh97b63fe63e98362p1a7604jsnf97258eb8629',
+                'X-RapidAPI-Key': RAPID_API_EXERCISEDB_KEY,
                 'X-RapidAPI-Host': 'exercisedb.p.rapidapi.com'
             }
         };
