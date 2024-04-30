@@ -10,10 +10,6 @@ export default function HomePageLayout() {
                 options={{title: "Routines", headerShown: false}}
             />
             <Tabs.Screen
-                name="progress"
-                options={{title: "Progress", headerShown: false}}
-            />
-            <Tabs.Screen
                 name="index"
                 options={{
                     title: "Home",
