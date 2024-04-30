@@ -3,6 +3,7 @@ import {useUserBoundStore} from "@/utils/useUserBoundStore";
 import {useWorkoutPlansStore} from "@/utils/useWorkoutPlansStore";
 import {Calendar, DateObject} from 'react-native-calendars';
 import supabaseClient from "@/supabase/supabase";
+import {useFileStore} from "@/utils/useFileStore";
 import React, {useEffect, useState} from "react";
 
 
@@ -10,7 +11,7 @@ export default function HomePage() {
     console.log("mounting index home page");
     const account = useUserBoundStore((state) => state.account);
     const updateAccount = useUserBoundStore((state) => state.updateAccount);
-
+    const file = useFileStore((state) => state.file);
     //testing the workout plans store
     const {userWorkoutPlans} = useWorkoutPlansStore();
     const {addUserWorkoutPlan} = useWorkoutPlansStore();
@@ -25,6 +26,7 @@ export default function HomePage() {
     const [modalVisible, setModalVisible] = useState(false);
     const [WorkoutName, setWorkoutName] = useState('');
 
+    //TODO: change this to useQuery.
     useEffect(() => {
         const fetchWorkoutSessions = async () => {
             if (selectedDay) {
@@ -53,6 +55,26 @@ export default function HomePage() {
         fetchWorkoutSessions();
     }, [selectedDay]);
 
+    useEffect(() => {
+
+        const updateAvatarUrl = async () => {
+            const {data, error} = await supabaseClient
+                .from('profiles')
+                .select('avatar_url')
+                .eq('id', account.id);
+            console.log('avatar from profiles table: ', data);
+            if (data) {
+                updateAccount({avatar_url: data[0].avatar_url});
+            }
+        }
+
+        const fetchProfilePicture = async () => {
+            await updateAvatarUrl();
+            //const {data} = supabaseClient.storage.from('avatars').getPublicUrl(account.avatar_url);
+        }
+        fetchProfilePicture();
+    }, [])
+
     //depending on the ID of the workout we will assign different values to the wrokoutname
 
     const handleDayPress = (day: DateObject) => {
@@ -76,8 +98,7 @@ export default function HomePage() {
                         borderRadius: 50,
                         flex: 0,
                     }}
-                    source={require("../../../../../assets/courage.jpeg")}
-                    width={24}
+                    source={account.avatar_url ? {uri: account.avatar_url} : require("assets/courage.jpeg")} width={24}
                     height={24}
                     resizeMethod="resize"
                 />

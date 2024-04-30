@@ -14,6 +14,7 @@ interface Profile {
     weight: number;
     height: number;
     age: number;
+    avatar_url: string;
 }
 
 interface Actions {
@@ -27,6 +28,7 @@ export const createProfileSlice = (set) => ({
         weight: 0,
         height: 0,
         age: 0,
+        avatar_url: "",
     },
     updateProfile: (partialWorkout: Partial<Profile>) => set((state) => ({
         profile: {
