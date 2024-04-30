@@ -32,7 +32,7 @@ export default function WorkoutRoutinesPage() {
  
   const handleCloseModal = async () => {
     // Save the workout, sets, and reps to your data store here:
-    console.log('Exercise:', workout, '  # of sets:', sets, '  #of reps:', reps, '  weight:', weight);
+    console.log('Exercise:', workout, '  # of sets:', sets, '  #of reps:', reps, '  weight:', weight, 'lbs');
   
     //if squat, workout_plan_id = 2, deadlift = 1, bench = 3
     switch (workout) {
@@ -297,8 +297,11 @@ const styles = StyleSheet.create({
     right: 10,
   },
   workoutImage: {
+    position: 'relative',
+    //resize
     width: 200,
     height: 200,
     marginBottom: 20,
+    
   },
 });
