@@ -11,12 +11,6 @@ export default function Modal() {
 
     //states
     const [modalVisible, setModalVisible] = useState(false);
-    const [workout, setWorkout] = useState('squat');
-    const [sets, setSets] = useState('');
-    const [reps, setReps] = useState('');
-    const [weight, setWeight] = useState('');
-    const [workoutImage, setWorkoutImage] = useState(require("assets/courage.jpeg")); // Default image
-    const [description, setDescription] = useState('');
 
 
     const fetchBodyPartsFromApi = async () => {
@@ -32,7 +26,6 @@ export default function Modal() {
         try {
             const response = await fetch(url, options);
             const result = await response.json();
-            //console.log('result from API', result);
             return result;
         } catch (error) {
             console.error(error);
@@ -50,7 +43,6 @@ export default function Modal() {
     // Function to handle closing the modal
     const handleCloseModal = () => {
         // Save the workout, sets, and reps to your data store here:
-        //console.log('Exercise:', workout, '  # of sets:', sets, '  #of reps:', reps, '  weight:', weight);
         setModalVisible(false);
         router.back();
     };

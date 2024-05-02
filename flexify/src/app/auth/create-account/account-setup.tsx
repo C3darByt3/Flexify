@@ -15,7 +15,6 @@ export default function WorkoutSetupPage() {
 
     //fetching user data from the global store
     const account = useUserBoundStore((state) => state.account);
-    const updateAccount = useUserBoundStore((state) => state.updateAccount);
 
     //sign up with email function
     const signUpWithEmail = async () => {
@@ -39,14 +38,10 @@ export default function WorkoutSetupPage() {
         //if error, display error message
         if (error) Alert.alert(error.message);
 
-        //if no session, display message to check email for verification link
-        //if (!data) Alert.alert("Check email for verification link, jit");
-
         console.log("workout set up page> ", data);
         setLoading(false);
         console.log("workout set up page: not loading");
         //if login is valid, redirecting to home page
-        //Alert.alert("Make sure to check your email for a verification link");
         if (data.user) {
             router.push("/");
         }

@@ -8,6 +8,8 @@ import {useUserBoundStore} from "@/utils/useUserBoundStore";
 import {Exercise, Workout} from "@/types/WorkoutPlan";
 import {v4 as uuid} from "uuid";
 import supabaseClient from "@/supabase/supabase";
+import Animated, {BounceIn, BounceInDown} from 'react-native-reanimated';
+
 import {RAPID_API_EXERCISEDB_KEY} from '@env';
 
 let currExercise: Exercise = {
@@ -19,10 +21,6 @@ let currExercise: Exercise = {
     weight: 0
 };
 
-function pseudoUUID() {
-    return Math.random().toString(36).substring(2) + Date.now().toString(36);
-}
-
 let currWorkout: Workout | undefined;
 
 export default function BodyPartPage() {
@@ -33,15 +31,12 @@ export default function BodyPartPage() {
     const [isClicked, setIsClicked] = useState({});
     const workoutPlans = useWorkoutPlansStore((state) => state.userWorkoutPlans);
     const updateUserWorkoutPlan = useWorkoutPlansStore((state) => state.updateUserWorkoutPlan);
-    const {updateExercise} = useWorkoutPlansStore((state) => state);
     const {addExercise} = useWorkoutPlansStore((state) => state);
     const account = useUserBoundStore((state) => state.account);
-    const setAccount = useUserBoundStore((state) => state.setAccount);
 
     const [sets, setSets] = useState('');
     const [reps, setReps] = useState('');
     const [weight, setWeight] = useState('');
-    let sessionid = '';
 
     const findValidWorkout = () => {
         currWorkout = Object.values(workoutPlans).find((workout) => workout.isEditable);
@@ -79,7 +74,8 @@ export default function BodyPartPage() {
                     name: currExercise.name,
                     instructions: currExercise.instructions,
                     sets: currExercise.sets,
-                    reps: currExercise.reps
+                    reps: currExercise.reps,
+                    weight: currExercise.weight
                 }
             ]);
         if (error) {
@@ -89,10 +85,6 @@ export default function BodyPartPage() {
         }
     }
 
-    sessionid = pseudoUUID();
-
-    //console.log('body part is:', bodyPart);
-    //console.log('routine plans in global store:', workoutPlans);
     console.log('currWorkout:', currWorkout);
     console.log('currExercise:', currExercise);
 
@@ -109,7 +101,6 @@ export default function BodyPartPage() {
         try {
             const response = await fetch(url, options);
             const result = await response.json();
-            //console.log('result from API', result);
             return result;
         } catch (error) {
             console.error(error);
@@ -172,17 +163,19 @@ export default function BodyPartPage() {
             {<Text style={styles.headerText}>{bodyPart}</Text>}
 
             {data.map((item, index) => (
-                <View style={styles.exerciseItem} key={index}>
+                <Animated.View entering={BounceIn} style={styles.exerciseItem} key={index}>
                     <View onTouchEnd={() => handleIsClicked(index)}
                           style={{flexDirection: 'row', justifyContent: 'space-evenly'}}>
-                        <Image style={{flex: 0}} source={require('assets/ep_arrow-up-bold.png')}/>
+                        {isClicked[index] ? (
+                            <Image style={{flex: 0}} source={require('assets/ep_arrow-up-bold.png')}/>) : (
+                            <Image style={{flex: 0}} source={require('assets/ep_arrow-down-bold.png')}/>)}
                         <Text style={{textAlign: 'center', flex: 1}}>
                             {item.name}
                         </Text>
                     </View>
 
                     {!isClicked[index] && (
-                        <View style={{alignItems: 'center', gap: 10}}>
+                        <Animated.View entering={BounceInDown} style={{alignItems: 'center', gap: 10}}>
                             <Image source={{uri: item.gifUrl}} style={{width: 150, height: 150}}/>
                             <Text style={{textAlign: 'center'}}>
                                 {item.instructions[0]}
@@ -208,9 +201,9 @@ export default function BodyPartPage() {
                             <Pressable style={styles.modalButton} onPress={() => handleAddExercise(index)}>
                                 <Text>Add Exercise</Text>
                             </Pressable>
-                        </View>
+                        </Animated.View>
                     )}
-                </View>
+                </Animated.View>
             ))}
         </ScrollView>
     );

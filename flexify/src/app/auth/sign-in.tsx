@@ -1,5 +1,5 @@
 import {Link, router} from "expo-router";
-import {AppState, Image, StyleSheet, Text, TextInput, TouchableOpacity, View,} from "react-native";
+import {AppState, StyleSheet, Text, TextInput, TouchableOpacity, View,} from "react-native";
 import React, {useState} from "react";
 import supabaseClient from "@/supabase/supabase";
 import {useUserBoundStore} from "@/utils/useUserBoundStore";
@@ -128,14 +128,6 @@ const SignInPage: React.FC = () => {
             >
                 <TouchableOpacity style={styles.buttonWrapper} onPress={handleSubmit}>
                     <Text style={styles.buttonText}>Sign In</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.appleButtonWrapper}>
-                    <Image source={require("../../../assets/bi_apple.png")}/>
-                    <Text style={styles.providerButtonText}>Continue With Apple</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.googleButtonWrapper}>
-                    <Image source={require("../../../assets/devicon_google.png")}/>
-                    <Text style={styles.providerButtonText}>Continue With Google</Text>
                 </TouchableOpacity>
             </View>
         </View>

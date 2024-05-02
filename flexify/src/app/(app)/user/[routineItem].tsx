@@ -23,14 +23,11 @@ export default function AddRoutinePage() {
     const [title, setTitle] = React.useState('');
 
     const {routineItem} = useLocalSearchParams();
-    //console.log('action:', routineItem);
 
     const workoutPlans = useWorkoutPlansStore((state) => state.userWorkoutPlans);
     const {addUserWorkoutPlan} = useWorkoutPlansStore();
     const {updateUserWorkoutPlan} = useWorkoutPlansStore();
-    const profile = useUserBoundStore((state) => state.profile);
     const account = useUserBoundStore((state) => state.account);
-    let sessionid = 0;
 
     //randomize session ID
     const generateSessionId = (): number => {
@@ -47,7 +44,6 @@ export default function AddRoutinePage() {
         isEditable: true,
     })
 
-    //TODO: remove this later, perhaps workoutObj should be removed.
     if (routineItem === 'add') {
         console.log('adding workout plan id to obj');
         workoutObj = {
@@ -90,6 +86,9 @@ export default function AddRoutinePage() {
                 console.log('logged exercise:', data);
             });
             await Promise.all(exercisePromises);
+
+            router.back();
+
         } catch (e) {
             console.log('error logging workout:', e);
         }
@@ -99,7 +98,6 @@ export default function AddRoutinePage() {
     console.log('routine plan:', routineObj);
 
     console.log('global routine plans:', workoutPlans);
-    //console.log('routine plans size:', Object.keys(workoutPlans).length);
 
     // Function to handle adding a workout
     const handleAddWorkout = () => {

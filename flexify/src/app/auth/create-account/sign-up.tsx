@@ -42,6 +42,7 @@ const AccountInput = ({
                     style={styles.inputText}
                     value={account[input]}
                     onChangeText={handleInputChange}
+
                     placeholder={
                         input === "name"
                             ? "John Doe"

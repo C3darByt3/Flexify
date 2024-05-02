@@ -7,9 +7,9 @@ import React, {useEffect} from "react";
 import {useWorkoutPlansStore} from "@/utils/useWorkoutPlansStore";
 import {Exercise} from "@/types/WorkoutPlan";
 //fetching user data from the database
+
 const fetchUser = async () => {
     const res = (await supabaseClient.auth.getSession()).data.session?.user;
-    //console.log("user is: ", res);
     return !res ? null : res;
 };
 
@@ -22,19 +22,16 @@ export default function AppPage() {
     const routinePlans = useWorkoutPlansStore((state) => state.userWorkoutPlans);
     const {addUserWorkoutPlan} = useWorkoutPlansStore((state) => state);
 
-    //console.log('routines are :', routinePlans);
-
     //fetching user workout plans from the database
     const fetchUserWorkoutPlans = async () => {
         //console.log("fetching user workout plans");
         try {
-            //console.log('user id is: ', user.id)
             const {data, error} = await supabaseClient
                 .from("routine_plans")
                 .select("*")
                 .eq("user_id", user.id);
 
-            //console.log("routines plan data is: ", data);
+            console.log("routines plan data is: ", data);
             return !data ? null : data;
         } catch (e) {
             console.log(e);
@@ -89,7 +86,6 @@ export default function AppPage() {
     //console.log('routines from supabase: ', userWorkoutPlanQuery.data);
 
     useEffect(() => {
-        //console.log("running useEffect");
         //updating user data in the global store
         const updateUserData = async () => {
             try {
@@ -110,7 +106,7 @@ export default function AppPage() {
 
         const updateRoutinePlans = async () => {
             try {
-                if (userWorkoutPlanQuery.data) {
+                if (userWorkoutPlanQuery.data && userWorkoutPlanQuery.data.length > 0) {
                     console.log('adding to routines store');
 
                     const updatedWorkoutPlans = await Promise.all(
@@ -142,7 +138,7 @@ export default function AppPage() {
 
     if (userQuery.isLoading || userWorkoutPlanQuery.isLoading) return <LoadingIndicator/>;
 
-    if (userQuery.data && userWorkoutPlanQuery.data && Object.keys(routinePlans).length > 0) {
+    if (userQuery.data && userWorkoutPlanQuery.data) {
         return <Redirect href={`/user/`}/>;
     }
 }

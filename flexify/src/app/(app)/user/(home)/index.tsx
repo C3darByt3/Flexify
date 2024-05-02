@@ -1,30 +1,20 @@
 import {Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {useUserBoundStore} from "@/utils/useUserBoundStore";
-import {useWorkoutPlansStore} from "@/utils/useWorkoutPlansStore";
 import {Calendar, DateObject} from 'react-native-calendars';
 import supabaseClient from "@/supabase/supabase";
-import {useFileStore} from "@/utils/useFileStore";
 import React, {useEffect, useState} from "react";
-
+import {router} from "expo-router";
 
 export default function HomePage() {
     console.log("mounting index home page");
     const account = useUserBoundStore((state) => state.account);
     const updateAccount = useUserBoundStore((state) => state.updateAccount);
-    const file = useFileStore((state) => state.file);
-    //testing the workout plans store
-    const {userWorkoutPlans} = useWorkoutPlansStore();
-    const {addUserWorkoutPlan} = useWorkoutPlansStore();
-    const {updateUserWorkoutPlan} = useWorkoutPlansStore();
-    const {updateExercise} = useWorkoutPlansStore();
-    //console.log("user workout plans are: ", userWorkoutPlans);
     console.log("account state is: ", account);
 
 
     const [selectedDay, setSelectedDay] = useState<DateObject | null>(null);
     const [workoutSessions, setWorkoutSessions] = useState([]);
     const [modalVisible, setModalVisible] = useState(false);
-    const [WorkoutName, setWorkoutName] = useState('');
 
     //TODO: change this to useQuery.
     useEffect(() => {
@@ -70,7 +60,6 @@ export default function HomePage() {
 
         const fetchProfilePicture = async () => {
             await updateAvatarUrl();
-            //const {data} = supabaseClient.storage.from('avatars').getPublicUrl(account.avatar_url);
         }
         fetchProfilePicture();
     }, [])
@@ -84,7 +73,7 @@ export default function HomePage() {
 
     const createWorkoutSession = async () => {
         // navigate to routines page
-        //router.push('')
+        router.push('/(app)/user/(home)/routines')
     };
 
     return (
@@ -107,7 +96,7 @@ export default function HomePage() {
                 >
                     <Text>Welcome Back</Text>
                     <Text style={{fontWeight: "bold", fontSize: 18}}>
-                        {account.full_name || "Full Name"}
+                        {account.name || "Full Name"}
                     </Text>
                 </View>
                 <View>
@@ -161,7 +150,7 @@ export default function HomePage() {
                                 <Text style={{fontSize: 18, fontWeight: 'bold'}}>Sessions
                                     for {selectedDay?.dateString}:</Text>
                             </View>
-                            {workoutSessions.map((session, index) => (
+                            {Object(workoutSessions).length !== 0 ? workoutSessions.map((session, index) => (
 
                                 <View key={index} style={styles.workoutSession}>
 
@@ -170,12 +159,13 @@ export default function HomePage() {
                                     <Text>Sets: {session.sets}</Text>
                                     <Text>Reps: {session.reps}</Text>
                                 </View>
-                            ))}
+                            )) : <Text style={{alignItems: 'center', justifyContent: 'center'}}>No workout sessions for
+                                this day</Text>}
                         </View>
                     </ScrollView>
                 </View>
             </Modal>
-            <TouchableOpacity onPress={createWorkoutSession}>
+            <TouchableOpacity onPress={() => createWorkoutSession()}>
                 <View style={styles.rerouteToRoutinesButton}>
                     <Text style={styles.rerouteToRoutinesButtonText}>Create Workout Session</Text>
                 </View>
@@ -204,7 +194,8 @@ const styles = StyleSheet.create({
         paddingTop: 60,
         paddingHorizontal: 26,
         height: "100%",
-        flex: 1
+        flex: 1,
+        gap: 20
     },
     homeHeader: {
         flexDirection: "row",
@@ -237,6 +228,8 @@ const styles = StyleSheet.create({
         backgroundColor: 'white',
         padding: 20,
         borderRadius: 10,
+        justifyContent: 'center',
+        alignItems: 'center'
     },
     workoutSession: {
         marginBottom: 20,
@@ -249,5 +242,6 @@ const styles = StyleSheet.create({
     scrollView: {
         flexGrow: 1,
         justifyContent: 'center',
+        alignItems: 'center',
     },
 });

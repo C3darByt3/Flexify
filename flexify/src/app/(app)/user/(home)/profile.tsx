@@ -10,7 +10,6 @@ import React from "react";
 
 export default function Tab() {
     const setIsSignedIn = useAuthStore((state) => state.updateIsSignedIn);
-    const file = useFileStore((state) => state.file);
     const updateFile = useFileStore((state) => state.updateFile);
 
     const account = useUserBoundStore((state) => state.account);
@@ -22,7 +21,6 @@ export default function Tab() {
         const fetchSession = async () => {
             const res = await supabaseClient.auth.getSession();
             console.log("profile tab>: ", res);
-            //console.log(res.data.session);
         };
         await fetchSession();
         router.replace("/");
@@ -51,7 +49,6 @@ export default function Tab() {
             updateFile(result.assets[0].uri);
             updateAccount({avatar_url: result.assets[0].uri});
 
-            //console.log('updating account:', account.avatar_url);
             //adds file to the supabase bucket
             const {data, error} = await supabaseClient
                 .storage.from('avatars')
@@ -64,7 +61,6 @@ export default function Tab() {
         }
         //gets file path from the bucket
 
-        //console.log(data);
     }
 
     return (
@@ -83,14 +79,13 @@ export default function Tab() {
                 </TouchableOpacity>
             </View>
             <View style={styles.container}>
-                <Pressable onPress={handleSignOut}>
-                    <Text>Sign Out</Text>
-                </Pressable>
-            </View>
-
-            <View style={styles.container}>
                 <Pressable onPress={() => pickImage()}>
                     <Text>Change Profile Image</Text>
+                </Pressable>
+            </View>
+            <View style={styles.container}>
+                <Pressable onPress={handleSignOut}>
+                    <Text>Sign Out</Text>
                 </Pressable>
             </View>
         </View>
@@ -122,3 +117,4 @@ const styles = StyleSheet.create({
         width: "75%",
     },
 });
+
