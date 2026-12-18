@@ -77,7 +77,7 @@ export default function WorkoutSetupPage() {
                         placeholder="Age"
                         value={age}
                         onChangeText={(text) => setAge(text)}
-                        keyboardType="email-address"
+                        keyboardType="numeric"
                         autoCapitalize="none"
                     />
                 </View>
@@ -88,7 +88,7 @@ export default function WorkoutSetupPage() {
                         placeholder="Height"
                         value={height}
                         onChangeText={(text) => setHeight(text)}
-                        secureTextEntry
+                        keyboardType="numeric"
                     />
                 </View>
                 <View style={styles.inputWrapper}>
@@ -98,7 +98,7 @@ export default function WorkoutSetupPage() {
                         placeholder="Weight"
                         value={weight}
                         onChangeText={(text) => setWeight(text)}
-                        secureTextEntry
+                        keyboardType="numeric"
                     />
                 </View>
             </View>

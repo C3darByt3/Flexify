@@ -138,7 +138,9 @@ export default function AppPage() {
 
     if (userQuery.isLoading || userWorkoutPlanQuery.isLoading) return <LoadingIndicator/>;
 
-    if (userQuery.data && userWorkoutPlanQuery.data) {
+    if (userQuery.data && userWorkoutPlanQuery.isFetched) {
         return <Redirect href={`/user/`}/>;
     }
+
+    return <LoadingIndicator/>;
 }

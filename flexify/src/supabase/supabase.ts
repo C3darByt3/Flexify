@@ -1,5 +1,6 @@
 //File to initialize supabase client and create a context for the client
 import "react-native-url-polyfill/auto";
+import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage"; //react native async storage
 import { createClient } from "@supabase/supabase-js";
 import * as aesjs from "aes-js"; //handles encryption and decryption
@@ -63,12 +64,29 @@ class LargeSecureStore {
   }
 }
 
+const isServer = Platform.OS === "web" && typeof window === "undefined";
+
+const webStorage = {
+  getItem: async (key: string) => {
+    if (isServer) return null;
+    return window.localStorage.getItem(key);
+  },
+  setItem: async (key: string, value: string) => {
+    if (isServer) return;
+    window.localStorage.setItem(key, value);
+  },
+  removeItem: async (key: string) => {
+    if (isServer) return;
+    window.localStorage.removeItem(key);
+  },
+};
+
 //Creating single supabase client to be used in app
 const supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: {
-    storage: new LargeSecureStore(),
-    autoRefreshToken: true,
-    persistSession: true,
+    storage: Platform.OS === "web" ? webStorage : new LargeSecureStore(),
+    autoRefreshToken: !isServer,
+    persistSession: !isServer,
     detectSessionInUrl: false,
   },
 });

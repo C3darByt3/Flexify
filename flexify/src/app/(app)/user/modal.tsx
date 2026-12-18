@@ -1,35 +1,34 @@
-import {Image, Pressable, StyleSheet, Text, View} from "react-native";
+import {Image, Pressable, ScrollView, StyleSheet, Text, View} from "react-native";
 import {router} from "expo-router";
 import LoadingIndicator from "@/components/LoadingIndicator";
 import React, {useState} from "react";
 import {useQuery} from "@tanstack/react-query";
-import {RAPID_API_EXERCISEDB_KEY} from "@env";
+import {useSafeAreaInsets} from "react-native-safe-area-context";
 
 export default function Modal() {
     console.log('mounting modal')
+    const insets = useSafeAreaInsets();
     const isPresented = router.canGoBack();
 
     //states
     const [modalVisible, setModalVisible] = useState(false);
 
 
-    const fetchBodyPartsFromApi = async () => {
-        const url = 'https://exercisedb.p.rapidapi.com/exercises/bodyPartList';
-        const options = {
-            method: 'GET',
-            headers: {
-                'X-RapidAPI-Key': RAPID_API_EXERCISEDB_KEY,
-                'X-RapidAPI-Host': 'exercisedb.p.rapidapi.com'
-            }
-        };
+    const fetchBodyPartsFromApi = async (): Promise<string[]> => {
+        const url = 'https://oss.exercisedb.dev/api/v1/bodyparts';
 
-        try {
-            const response = await fetch(url, options);
-            const result = await response.json();
-            return result;
-        } catch (error) {
-            console.error(error);
+        const response = await fetch(url);
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
         }
+        const result = await response.json();
+        if (result?.data && Array.isArray(result.data)) {
+            return result.data.map((bp: { name: string }) => bp.name);
+        }
+        if (Array.isArray(result)) {
+            return result;
+        }
+        throw new Error('Unexpected body parts response');
     }
 
     //useQuery hook to fetch body parts from the api
@@ -48,7 +47,7 @@ export default function Modal() {
     };
 
     return (
-        <View style={styles.modalContainer}>
+        <View style={[styles.modalContainer, {paddingTop: Math.max(insets.top + 12, 20)}]}>
             <View style={styles.modalHeader}>
                 <Text onPress={handleCloseModal}>Cancel</Text>
                 <Text>Select Exercise</Text>
@@ -58,18 +57,18 @@ export default function Modal() {
             </View>
             {/*Add exercises here*/}
             {isLoading ? (<LoadingIndicator></LoadingIndicator>) : (
-                <View style={{width: '100%'}}>
+                <ScrollView style={{width: '100%'}}>
                     {data && Array.isArray(data) ? data.map((bodyPartObj: string, index) => {
                         console.log(bodyPartObj);
                         return (
-                            <View style={styles.exerciseView} key={index}
-                                  onTouchStart={() => router.replace(`/(app)/user/exercise/${bodyPartObj}`)}
+                            <Pressable style={styles.exerciseView} key={index}
+                                  onPress={() => router.replace(`/(app)/user/exercise/${encodeURIComponent(bodyPartObj)}`)}
                             >
                                 <Text>{bodyPartObj.charAt(0).toLocaleUpperCase() + bodyPartObj.slice(1)}</Text>
-                            </View>
+                            </Pressable>
                         )
                     }) : <Text>Error fetching API Request</Text>}
-                </View>
+                </ScrollView>
             )}
         </View>
     )
@@ -80,9 +79,8 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         padding: 20,
         backgroundColor: 'white',
-        height: '94%',
+        flex: 1,
         width: '100%',
-        bottom: 0,
     },
     modalHeader: {
         flexDirection: 'row',

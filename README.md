@@ -1,4 +1,5 @@
-#Flexify# 
+#Flexify
+
 
 Reactive Native application that is meant for gym goers, final project for our Software Engineering class in college. 
 

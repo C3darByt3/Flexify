@@ -53,7 +53,7 @@ export default function HomePage() {
                 .select('avatar_url')
                 .eq('id', account.id);
             console.log('avatar from profiles table: ', data);
-            if (data) {
+            if (data && data.length > 0 && data[0]?.avatar_url) {
                 updateAccount({avatar_url: data[0].avatar_url});
             }
         }
@@ -106,7 +106,6 @@ export default function HomePage() {
                 </View>
             </View>
             <Calendar
-                current="2024-04-01"
                 onDayPress={handleDayPress}
                 theme={{
                     backgroundColor: '#ffffff',
