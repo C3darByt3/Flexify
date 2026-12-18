@@ -51,6 +51,7 @@ const AccountInput = ({
                                 : "password"
                     }
                     autoCapitalize="none"
+                    secureTextEntry={input === "password"}
                 />
             </View>
             {input === "password" && (
@@ -98,14 +99,15 @@ export default function SignUp() {
         if (!isPasswordValid()) {
             Alert.alert("Passwords must match");
             setLoading(false);
+            return;
         }
         if (account.password.length === 0 || currPassword.length === 0) {
             Alert.alert("Password cannot be empty");
             setLoading(false);
             console.log("sign up page: not loading");
-        } else {
-            router.push("/auth/create-account/account-setup");
+            return;
         }
+        router.push("/auth/create-account/account-setup");
     };
 
     if (loading) return <LoadingIndicator/>;

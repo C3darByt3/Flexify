@@ -10,8 +10,6 @@ import {v4 as uuid} from "uuid";
 import supabaseClient from "@/supabase/supabase";
 import Animated, {BounceIn, BounceInDown} from 'react-native-reanimated';
 
-import {RAPID_API_EXERCISEDB_KEY} from '@env';
-
 let currExercise: Exercise = {
     id: "1",
     name: "",
@@ -27,6 +25,8 @@ export default function BodyPartPage() {
 
     //getting local params
     const {bodyPart} = useLocalSearchParams();
+    const rawBodyPart = Array.isArray(bodyPart) ? bodyPart[0] : String(bodyPart ?? '');
+    const bodyPartName = decodeURIComponent(rawBodyPart);
 
     const [isClicked, setIsClicked] = useState({});
     const workoutPlans = useWorkoutPlansStore((state) => state.userWorkoutPlans);
@@ -89,22 +89,20 @@ export default function BodyPartPage() {
     console.log('currExercise:', currExercise);
 
     const fetchBodyPartExercises = async () => {
-        const url = `https://exercisedb.p.rapidapi.com/exercises/bodyPart/${bodyPart}?limit=10`;
-        const options = {
-            method: 'GET',
-            headers: {
-                'X-RapidAPI-Key': RAPID_API_EXERCISEDB_KEY,
-                'X-RapidAPI-Host': 'exercisedb.p.rapidapi.com'
-            }
-        };
+        const url = `https://oss.exercisedb.dev/api/v1/exercises?bodyParts=${encodeURIComponent(bodyPartName)}&limit=10`;
 
-        try {
-            const response = await fetch(url, options);
-            const result = await response.json();
-            return result;
-        } catch (error) {
-            console.error(error);
+        const response = await fetch(url);
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
         }
+        const result = await response.json();
+        const items = Array.isArray(result?.data) ? result.data : Array.isArray(result) ? result : [];
+        return items.map((item: any) => ({
+            id: item.exerciseId ?? item.id ?? uuid(),
+            name: item.name ?? '',
+            gifUrl: item.gifUrl ?? '',
+            instructions: Array.isArray(item.instructions) ? item.instructions : [],
+        }));
     }
 
     const {isLoading, data, error} = useQuery({
@@ -120,7 +118,7 @@ export default function BodyPartPage() {
     }
 
     useEffect(() => {
-        if (data) {
+        if (Array.isArray(data)) {
             const initialState = data.reduce((acc, item, index) => {
                 acc[index] = true;
                 return acc;
@@ -135,11 +133,11 @@ export default function BodyPartPage() {
         currExercise = {
             ...currExercise,
             name: data[index].name,
-            instructions: data[index].instructions[0],
+            instructions: data[index].instructions?.[0] ?? '',
             id: data[index].id,
-            sets: Number(sets),
-            reps: Number(reps),
-            weight: Number(weight),
+            sets: Number(sets) || 0,
+            reps: Number(reps) || 0,
+            weight: Number(weight) || 0,
         }
 
 
@@ -158,27 +156,34 @@ export default function BodyPartPage() {
     if (isLoading) {
         return <LoadingIndicator/>
     }
+    if (error || !Array.isArray(data)) {
+        return (
+            <View style={styles.rootContainer}>
+                <Text>Error loading exercises for {bodyPartName}.</Text>
+            </View>
+        );
+    }
     return (
         <ScrollView contentContainerStyle={styles.rootContainer}>
-            {<Text style={styles.headerText}>{bodyPart}</Text>}
+            {<Text style={styles.headerText}>{bodyPartName}</Text>}
 
             {data.map((item, index) => (
                 <Animated.View entering={BounceIn} style={styles.exerciseItem} key={index}>
-                    <View onTouchEnd={() => handleIsClicked(index)}
+                    <Pressable onPress={() => handleIsClicked(index)}
                           style={{flexDirection: 'row', justifyContent: 'space-evenly'}}>
                         {isClicked[index] ? (
                             <Image style={{flex: 0}} source={require('assets/ep_arrow-up-bold.png')}/>) : (
-                            <Image style={{flex: 0}} source={require('assets/ep_arrow-down-bold.png')}/>)}
+                            <Image style={{flex: 0, transform: [{rotate: '180deg'}]}} source={require('assets/ep_arrow-up-bold.png')}/>)}
                         <Text style={{textAlign: 'center', flex: 1}}>
                             {item.name}
                         </Text>
-                    </View>
+                    </Pressable>
 
                     {!isClicked[index] && (
                         <Animated.View entering={BounceInDown} style={{alignItems: 'center', gap: 10}}>
                             <Image source={{uri: item.gifUrl}} style={{width: 150, height: 150}}/>
                             <Text style={{textAlign: 'center'}}>
-                                {item.instructions[0]}
+                                {item.instructions?.[0] ?? ''}
                             </Text>
                             <TextInput
                                 style={styles.modalInput}

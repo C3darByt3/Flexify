@@ -1,5 +1,6 @@
 import React, {useState} from "react";
 import {FlatList, Image, Linking, Pressable, StyleSheet, Text, View} from "react-native";
+import {MaterialCommunityIcons} from "@expo/vector-icons";
 import {useWorkoutPlansStore} from "@/utils/useWorkoutPlansStore";
 import {router} from "expo-router";
 import Animated, {BounceInRight, BounceOutRight, useSharedValue, withSpring} from "react-native-reanimated";
@@ -108,8 +109,7 @@ export default function WorkoutRoutinesPage() {
                                                    }}>
                                         <Pressable style={{alignItems: 'center', justifyContent: 'center'}}
                                                    onPress={() => handleDeleteRoutine(workoutPlans[key].id)}>
-                                            <Image style={{justifyContent: 'center', alignItems: 'center'}}
-                                                   source={require('assets/trashcan.png')} height={24} width={24}/>
+                                            <MaterialCommunityIcons name="trash-can-outline" size={24} color="white"/>
                                         </Pressable>
                                     </Animated.View>
                                 )}

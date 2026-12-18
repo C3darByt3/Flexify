@@ -107,6 +107,13 @@ export default function AddRoutinePage() {
     };
 
     useEffect(() => {
+        // Ensure only the currently opened routine is marked editable
+        Object.values(workoutPlans).forEach((plan) => {
+            if (plan.isEditable) {
+                updateUserWorkoutPlan(plan.id, {isEditable: false});
+            }
+        });
+
         if (routineItem === 'add') {
             const newRoutineObj = {
                 ...routineObj,
