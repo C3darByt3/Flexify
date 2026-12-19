@@ -1,21 +1,21 @@
 -- ============================================================================
--- Flexify - Supabase Database Initialization & Restore Script
+-- Flexify - Supabase Database Initialization & Idempotent Migration Script
 -- ============================================================================
--- How to use:
---   1. Open your Supabase project dashboard -> SQL Editor -> New Query.
---   2. Paste this entire file and click "Run".
---   3. (Recommended) Go to Authentication -> Providers -> Email and disable
---      "Confirm email" so sign-up redirects straight into the app.
+-- Safe to run on a brand-new Supabase project OR re-run on an existing
+-- Flexify database to add new columns, tables, indexes, and RLS policies
+-- without losing existing user data.
 --
--- Safe to run on a brand-new Supabase project OR re-run to restore missing
--- tables, triggers, indexes, RLS policies, and the avatars storage bucket.
+-- How to use:
+--   1. Open Supabase Dashboard -> SQL Editor -> New Query.
+--   2. Paste this entire file and click "Run".
+--   3. (Recommended) Authentication -> Providers -> Email -> Disable
+--      "Confirm email" so sign-up enters the app immediately.
 -- ============================================================================
 
--- Ensure pgcrypto/uuid extensions are available (pre-installed on Supabase)
 create extension if not exists "pgcrypto";
 
 -- ============================================================================
--- 1. TABLES
+-- 1. TABLES (Create if not exists + idempotent column upgrades)
 -- ============================================================================
 
 -- 1a. User profiles (1:1 with auth.users)
@@ -26,9 +26,18 @@ create table if not exists public.profiles (
   age numeric,
   height numeric,
   weight numeric,
+  fitness_goal text not null default 'hypertrophy',
+  experience_level text not null default 'intermediate',
+  weekly_workout_goal integer not null default 4,
+  preferred_unit text not null default 'lbs',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.profiles add column if not exists fitness_goal text not null default 'hypertrophy';
+alter table public.profiles add column if not exists experience_level text not null default 'intermediate';
+alter table public.profiles add column if not exists weekly_workout_goal integer not null default 4;
+alter table public.profiles add column if not exists preferred_unit text not null default 'lbs';
 
 -- 1b. Workout routine plans
 create table if not exists public.routine_plans (
@@ -36,39 +45,102 @@ create table if not exists public.routine_plans (
   user_id uuid not null references auth.users(id) on delete cascade,
   name text not null default '',
   description text default '',
+  split_type text not null default 'Custom',
+  last_performed_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 
+alter table public.routine_plans add column if not exists split_type text not null default 'Custom';
+alter table public.routine_plans add column if not exists last_performed_at timestamptz;
+
 -- 1c. Exercises belonging to a routine plan
--- Note: column names `exerciseapiid` and `routinekey` are intentionally
--- lowercase to match the Supabase client queries in the Flexify app.
 create table if not exists public.exercises (
   id uuid primary key default gen_random_uuid(),
   exerciseapiid text,
   routinekey uuid not null references public.routine_plans(id) on delete cascade,
   name text not null default '',
   instructions text default '',
-  sets numeric not null default 0,
-  reps numeric not null default 0,
+  gif_url text default '',
+  body_part text default '',
+  target_muscle text default '',
+  secondary_muscles text[] not null default '{}',
+  equipment text default '',
+  sets numeric not null default 3,
+  reps numeric not null default 10,
   weight numeric not null default 0,
+  rest_seconds integer not null default 90,
+  sort_order integer not null default 0,
+  notes text default '',
   created_at timestamptz not null default now()
 );
 
--- 1d. Logged workout sessions (displayed in the Home calendar modal)
--- Note: `date` defaults to now() because the app omits `date` on insert
--- and filters by `date` when querying sessions for a selected calendar day.
+alter table public.exercises add column if not exists gif_url text default '';
+alter table public.exercises add column if not exists body_part text default '';
+alter table public.exercises add column if not exists target_muscle text default '';
+alter table public.exercises add column if not exists secondary_muscles text[] not null default '{}';
+alter table public.exercises add column if not exists equipment text default '';
+alter table public.exercises add column if not exists rest_seconds integer not null default 90;
+alter table public.exercises add column if not exists sort_order integer not null default 0;
+alter table public.exercises add column if not exists notes text default '';
+
+-- 1d. Logged workout sessions (preserved even if routine template is deleted)
 create table if not exists public.routine_sessions (
   id bigint generated by default as identity primary key,
   user_id uuid not null references auth.users(id) on delete cascade,
-  routine_plans_id uuid references public.routine_plans(id) on delete cascade,
+  routine_plans_id uuid references public.routine_plans(id) on delete set null,
+  workout_group_id uuid,
+  routine_name text default '',
   date timestamptz not null default now(),
   start_time timestamptz not null default now(),
   end_time timestamptz not null default now(),
+  duration_seconds integer not null default 0,
   name text not null default '',
+  body_part text default '',
   sets numeric not null default 0,
   reps numeric not null default 0,
-  weight numeric not null default 0
+  weight numeric not null default 0,
+  set_details jsonb not null default '[]'::jsonb,
+  notes text default ''
+);
+
+alter table public.routine_sessions add column if not exists workout_group_id uuid;
+alter table public.routine_sessions add column if not exists routine_name text default '';
+alter table public.routine_sessions add column if not exists duration_seconds integer not null default 0;
+alter table public.routine_sessions add column if not exists body_part text default '';
+alter table public.routine_sessions add column if not exists set_details jsonb not null default '[]'::jsonb;
+alter table public.routine_sessions add column if not exists notes text default '';
+
+-- Upgrade FK on routine_sessions.routine_plans_id to ON DELETE SET NULL so
+-- deleting a routine template never erases historical workouts.
+do $$
+begin
+  if exists (
+    select 1
+    from information_schema.table_constraints
+    where table_schema = 'public'
+      and table_name = 'routine_sessions'
+      and constraint_name = 'routine_sessions_routine_plans_id_fkey'
+  ) then
+    alter table public.routine_sessions
+      drop constraint routine_sessions_routine_plans_id_fkey;
+  end if;
+
+  alter table public.routine_sessions
+    add constraint routine_sessions_routine_plans_id_fkey
+    foreign key (routine_plans_id)
+    references public.routine_plans(id)
+    on delete set null;
+exception when others then
+  null;
+end $$;
+
+-- 1e. Bodyweight & body metrics history
+create table if not exists public.body_metrics (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  weight numeric not null,
+  recorded_at timestamptz not null default now()
 );
 
 -- ============================================================================
@@ -78,20 +150,25 @@ create table if not exists public.routine_sessions (
 create index if not exists idx_routine_plans_user_id
   on public.routine_plans (user_id);
 
-create index if not exists idx_exercises_routinekey
-  on public.exercises (routinekey);
+create index if not exists idx_exercises_routinekey_order
+  on public.exercises (routinekey, sort_order);
 
 create index if not exists idx_routine_sessions_user_date
-  on public.routine_sessions (user_id, date);
+  on public.routine_sessions (user_id, date desc);
+
+create index if not exists idx_routine_sessions_group
+  on public.routine_sessions (workout_group_id);
 
 create index if not exists idx_routine_sessions_routine_plans_id
   on public.routine_sessions (routine_plans_id);
+
+create index if not exists idx_body_metrics_user_recorded
+  on public.body_metrics (user_id, recorded_at desc);
 
 -- ============================================================================
 -- 3. FUNCTIONS & TRIGGERS
 -- ============================================================================
 
--- Keep `updated_at` fresh on row updates
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
@@ -112,7 +189,7 @@ create trigger trg_routine_plans_updated_at
   before update on public.routine_plans
   for each row execute function public.set_updated_at();
 
--- Auto-create a `public.profiles` row whenever a user signs up via Supabase Auth
+-- Auto-create profile row (and initial body_metrics entry if weight provided) on sign-up
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
@@ -123,6 +200,10 @@ declare
   v_age numeric;
   v_height numeric;
   v_weight numeric;
+  v_goal text;
+  v_level text;
+  v_weekly int;
+  v_unit text;
 begin
   v_age := case
     when (new.raw_user_meta_data->>'age') ~ '^-?[0-9]+(\.[0-9]+)?$'
@@ -142,20 +223,45 @@ begin
     else null
   end;
 
-  insert into public.profiles (id, full_name, avatar_url, age, height, weight)
+  v_goal := coalesce(nullif(new.raw_user_meta_data->>'fitness_goal', ''), 'hypertrophy');
+  v_level := coalesce(nullif(new.raw_user_meta_data->>'experience_level', ''), 'intermediate');
+  v_unit := coalesce(nullif(new.raw_user_meta_data->>'preferred_unit', ''), 'lbs');
+  v_weekly := case
+    when (new.raw_user_meta_data->>'weekly_workout_goal') ~ '^[1-7]$'
+    then (new.raw_user_meta_data->>'weekly_workout_goal')::int
+    else 4
+  end;
+
+  insert into public.profiles (
+    id, full_name, avatar_url, age, height, weight,
+    fitness_goal, experience_level, weekly_workout_goal, preferred_unit
+  )
   values (
     new.id,
     new.raw_user_meta_data->>'full_name',
     new.raw_user_meta_data->>'avatar_url',
     v_age,
     v_height,
-    v_weight
+    v_weight,
+    v_goal,
+    v_level,
+    v_weekly,
+    v_unit
   )
   on conflict (id) do update set
     full_name = coalesce(excluded.full_name, public.profiles.full_name),
     age = coalesce(excluded.age, public.profiles.age),
     height = coalesce(excluded.height, public.profiles.height),
-    weight = coalesce(excluded.weight, public.profiles.weight);
+    weight = coalesce(excluded.weight, public.profiles.weight),
+    fitness_goal = coalesce(excluded.fitness_goal, public.profiles.fitness_goal),
+    experience_level = coalesce(excluded.experience_level, public.profiles.experience_level),
+    weekly_workout_goal = coalesce(excluded.weekly_workout_goal, public.profiles.weekly_workout_goal),
+    preferred_unit = coalesce(excluded.preferred_unit, public.profiles.preferred_unit);
+
+  if v_weight is not null and v_weight > 0 then
+    insert into public.body_metrics (user_id, weight)
+    values (new.id, v_weight);
+  end if;
 
   return new;
 end;
@@ -166,7 +272,7 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- Backfill profiles for any auth.users that existed before this script ran
+-- Backfill profiles for any auth.users created before this script ran
 insert into public.profiles (id, full_name, avatar_url)
 select
   u.id,
@@ -183,6 +289,7 @@ alter table public.profiles enable row level security;
 alter table public.routine_plans enable row level security;
 alter table public.exercises enable row level security;
 alter table public.routine_sessions enable row level security;
+alter table public.body_metrics enable row level security;
 
 -- profiles
 drop policy if exists "Users can view own profile" on public.profiles;
@@ -212,7 +319,7 @@ create policy "Users can manage own routine plans"
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
--- exercises (scoped through parent routine_plans.user_id)
+-- exercises
 drop policy if exists "Users can manage exercises in own routines" on public.exercises;
 create policy "Users can manage exercises in own routines"
   on public.exercises for all
@@ -238,6 +345,14 @@ create policy "Users can manage exercises in own routines"
 drop policy if exists "Users can manage own routine sessions" on public.routine_sessions;
 create policy "Users can manage own routine sessions"
   on public.routine_sessions for all
+  to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+-- body_metrics
+drop policy if exists "Users can manage own body metrics" on public.body_metrics;
+create policy "Users can manage own body metrics"
+  on public.body_metrics for all
   to authenticated
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
