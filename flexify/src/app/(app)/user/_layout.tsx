@@ -1,38 +1,27 @@
-import {Stack} from "expo-router";
-import BackBtn from "@/components/BackBtn";
 import React from "react";
+import { Stack } from "expo-router";
+import { useTheme } from "@/theme/ThemeProvider";
 
-export default function HomePageLayout() {
+export default function UserStackLayout() {
+  const { colors } = useTheme();
 
-    return (
-        <Stack screenOptions={{
-            headerBackTitleVisible: true,
-            headerBackTitle: 'Back',
-        }}>
-            <Stack.Screen name="(home)" options={{headerShown: false, headerBackTitleVisible: false}}/>
-            <Stack.Screen name={'[routineItem]'} options={{
-                headerShown: true,
-                title: '',
-                headerLeft: () => (
-                    <BackBtn/>
-
-                )
-            }}/>
-            <Stack.Screen
-                name={'exercise/[bodyPart]'}
-                options={{
-                    headerShown: true,
-                    headerBackVisible: true,
-                    title: 'Exercises',
-                }}
-            />
-            <Stack.Screen
-                name={'modal'}
-                options={{
-                    presentation: 'modal',
-                    headerShown: false,
-                }}
-            />
-        </Stack>
-    );
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: colors.background },
+      }}
+    >
+      <Stack.Screen name="(home)" />
+      <Stack.Screen name="[routineItem]" />
+      <Stack.Screen name="generate-split" />
+      <Stack.Screen name="active-workout" />
+      <Stack.Screen
+        name="modal"
+        options={{
+          presentation: "modal",
+        }}
+      />
+    </Stack>
+  );
 }

@@ -1,20 +1,27 @@
-import { ImageBackground, StyleSheet, View } from "react-native";
 import React from "react";
-import { Slot } from "expo-router";
+import { Redirect, Stack } from "expo-router";
+import { useAuth } from "@/providers/AuthProvider";
+import { useTheme } from "@/theme/ThemeProvider";
+import LoadingIndicator from "@/components/LoadingIndicator";
 
-//auth layout
-export default function Layout() {
+export default function AuthLayout() {
+  const { session, isLoading } = useAuth();
+  const { colors } = useTheme();
+
+  if (isLoading) {
+    return <LoadingIndicator />;
+  }
+
+  if (session) {
+    return <Redirect href="/(app)/user/(home)" />;
+  }
+
   return (
-    <View style={styles.container}>
-      <Slot />
-    </View>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: colors.background },
+      }}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-  },
-});
