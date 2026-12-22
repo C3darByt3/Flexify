@@ -1,34 +1,18 @@
-import {Redirect, Slot} from "expo-router";
-import {useQuery} from "@tanstack/react-query";
+import React from "react";
+import { Redirect, Slot } from "expo-router";
+import { useAuth } from "@/providers/AuthProvider";
 import LoadingIndicator from "@/components/LoadingIndicator";
 
-import supabaseClient from "@/supabase/supabase";
-import {useAuthStore} from "@/utils/authStore";
-import React from "react";
-//intermediate page to check if user already has an account or is already logged in,
-//if not, redirect to sign up page
-const fetchSession = async () => {
-    const res = await supabaseClient.auth.getSession();
-    return res.data;
-};
-
 export default function AppLayout() {
-    const isSignedIn = useAuthStore((state) => state.isSignedIn);
-    const {data, error, isLoading} = useQuery({
-        queryKey: [isSignedIn],
-        queryFn: fetchSession,
-    });
+  const { session, isLoading } = useAuth();
 
-    //console.log("data is: ", data);
-    //if loading, display loading text
-    if (isLoading) {
-        return <LoadingIndicator/>;
-    }
+  if (isLoading) {
+    return <LoadingIndicator />;
+  }
 
-    if (data?.session === null || data?.session === undefined) {
-        return <Redirect href="/auth/"/>;
-    }
+  if (!session) {
+    return <Redirect href="/auth" />;
+  }
 
-    //if not loading, display the app layout
-    return <Slot/>;
+  return <Slot />;
 }

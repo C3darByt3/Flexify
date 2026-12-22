@@ -1,252 +1,257 @@
-import {Link, router} from "expo-router";
-import {AppState, StyleSheet, Text, TextInput, TouchableOpacity, View,} from "react-native";
-import React, {useState} from "react";
+import React, { useState } from "react";
+import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import { z } from "zod";
 import supabaseClient from "@/supabase/supabase";
-import {useUserBoundStore} from "@/utils/useUserBoundStore";
-import {useAuthStore} from "@/utils/authStore";
-import LoadingIndicator from "@/components/LoadingIndicator";
+import { Button, Card, Input, Screen } from "@/components/ui";
+import { useTheme } from "@/theme/ThemeProvider";
+import { useToastStore } from "@/stores/useToastStore";
 
-//Supabase will refresh the session automatically if the app is in the 'foreground'.
-AppState.addEventListener("change", (state) => {
-    if (state === "active") {
-        supabaseClient.auth.startAutoRefresh();
-    } else {
-        supabaseClient.auth.stopAutoRefresh();
-    }
+const signInSchema = z.object({
+  email: z.string().trim().email("Enter a valid email address."),
+  password: z.string().min(6, "Password must be at least 6 characters."),
 });
 
-//Sign in page
-const SignInPage: React.FC = () => {
-    //Using AccountStore to manage state from global store.
-    const account = useUserBoundStore((state) => state.account);
-    const updateAccount = useUserBoundStore((state) => state.updateAccount);
+export default function SignInScreen() {
+  const { colors, typography, radius } = useTheme();
+  const showToast = useToastStore((s) => s.showToast);
 
-    const [error, setError] = useState(false);
-    const [loading, setLoading] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
-    const isSignedIn = useAuthStore((state) => state.isSignedIn);
-    const setIsSignedIn = useAuthStore((state) => state.updateIsSignedIn);
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetLoading, setResetLoading] = useState(false);
 
-    const handleEmailChange = (input: string) => {
-        updateAccount({
-            email: input
-        })
-    };
-
-    //updating the password state
-    const handlePasswordChange = (input: string) => {
-        updateAccount({
-            password: input
-        })
-    };
-
-    //submitting the form
-    const handleSubmit = async () => {
-        //auth logic
-        setLoading(true);
-        const {data, error} = await supabaseClient.auth.signInWithPassword({
-            email: account.email,
-            password: account.password,
-        });
-        console.log(data);
-        //console.log(data.user);
-
-        //checking if the user is authenticated
-        if (data.session === null) {
-            console.log("Invalid email or password");
-            setError(true);
-            setLoading(false);
-        } else if (data.session !== null) {
-            console.log("User is authenticated");
-            setError(false);
-            setLoading(false);
-            console.log(isSignedIn);
-            setIsSignedIn(true);
-            router.push("/");
-        }
-    };
-
-    if (loading) {
-        return (
-            <View style={styles.rootContainer}>
-                <LoadingIndicator/>
-            </View>
-        );
+  const handleSignIn = async () => {
+    setServerError(null);
+    const parsed = signInSchema.safeParse({ email, password });
+    if (!parsed.success) {
+      const flat = parsed.error.flatten().fieldErrors;
+      setFieldErrors({ email: flat.email?.[0], password: flat.password?.[0] });
+      return;
     }
+    setFieldErrors({});
+    setLoading(true);
+    try {
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: parsed.data.email,
+        password: parsed.data.password,
+      });
 
-    return (
-        <View style={styles.rootContainer}>
-            {/*TODO: refactor the CSS of this button later*/}
-            <View style={styles.header}>
-                <Text numberOfLines={2} style={styles.headerText}>
-                    Sign In
-                </Text>
-            </View>
+      if (error || !data.session) {
+        setServerError(error?.message || "Invalid email or password.");
+        return;
+      }
 
-            <View style={{justifyContent: "center", alignItems: "center"}}>
-                <View style={styles.inputWrapper}>
-                    <Text style={{marginLeft: 12, color: "black"}}>Email</Text>
-                    <TextInput
-                        style={styles.input}
-                        placeholder="Email"
-                        value={account.email}
-                        onChangeText={(text) => handleEmailChange(text)}
-                        keyboardType="email-address"
-                        autoCapitalize="none"
-                    />
-                </View>
-                <View style={styles.inputWrapper}>
-                    <Text style={{marginLeft: 12, color: "black"}}>Password</Text>
-                    <TextInput
-                        style={styles.input}
-                        placeholder="Password"
-                        value={account.password}
-                        onChangeText={(text) => handlePasswordChange(text)}
-                        secureTextEntry
-                    />
-                    {error && (
-                        <Text style={{alignSelf: "center", color: "red"}}>
-                            Email or password is incorrect.
-                        </Text>
-                    )}
-                </View>
-                <Text
-                    style={{color: "black", marginBottom: "7%", alignSelf: "center"}}
-                >
-                    Don't have an account?{" "}
-                    <Link style={{color: "green"}} href="/auth/create-account/">
-                        Sign Up
-                    </Link>
-                </Text>
+      showToast("Welcome back!", "success");
+      router.replace("/(app)/user/(home)");
+    } catch (e: any) {
+      setServerError(e?.message || "Unable to connect. Check your internet connection.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handlePasswordReset = async () => {
+    const trimmed = resetEmail.trim();
+    if (!trimmed || !trimmed.includes("@")) {
+      showToast("Enter a valid email address.", "error");
+      return;
+    }
+    setResetLoading(true);
+    try {
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(trimmed);
+      if (error) {
+        showToast(error.message, "error");
+      } else {
+        showToast("Password reset link sent to your email.", "success");
+        setResetOpen(false);
+      }
+    } finally {
+      setResetLoading(false);
+    }
+  };
+
+  return (
+    <Screen scroll edges={["top", "bottom"]} contentContainerStyle={styles.content}>
+      <Pressable
+        onPress={() => router.back()}
+        hitSlop={10}
+        style={[styles.backBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
+      >
+        <Ionicons name="arrow-back" size={20} color={colors.text} />
+      </Pressable>
+
+      <View style={styles.header}>
+        <Text style={[typography.display, { color: colors.text }]}>Welcome back</Text>
+        <Text style={[typography.body, { color: colors.textSecondary }]}>
+          Sign in to pick up right where you left off.
+        </Text>
+      </View>
+
+      <Card style={styles.formCard}>
+        <Input
+          label="Email"
+          placeholder="you@example.com"
+          leftIcon="mail-outline"
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          keyboardType="email-address"
+          autoComplete="email"
+          error={fieldErrors.email}
+        />
+
+        <Input
+          label="Password"
+          placeholder="Enter your password"
+          leftIcon="lock-closed-outline"
+          isPassword
+          value={password}
+          onChangeText={setPassword}
+          autoCapitalize="none"
+          error={fieldErrors.password}
+        />
+
+        <Pressable
+          onPress={() => {
+            setResetEmail(email);
+            setResetOpen(true);
+          }}
+          style={styles.forgotLink}
+        >
+          <Text style={[typography.caption, { color: colors.primary }]}>Forgot password?</Text>
+        </Pressable>
+
+        {serverError ? (
+          <View style={[styles.errorBanner, { backgroundColor: colors.dangerSoft, borderRadius: radius.md }]}>
+            <Ionicons name="alert-circle" size={18} color={colors.danger} />
+            <Text style={[styles.errorText, { color: colors.danger }]}>{serverError}</Text>
+          </View>
+        ) : null}
+
+        <Button
+          title="Sign In"
+          size="lg"
+          fullWidth
+          loading={loading}
+          onPress={handleSignIn}
+        />
+      </Card>
+
+      <View style={styles.bottomRow}>
+        <Text style={{ color: colors.textSecondary }}>New to Flexify? </Text>
+        <Pressable onPress={() => router.replace("/auth/create-account")}>
+          <Text style={{ color: colors.primary, fontWeight: "700" }}>Create Account</Text>
+        </Pressable>
+      </View>
+
+      <Modal visible={resetOpen} transparent animationType="fade" onRequestClose={() => setResetOpen(false)}>
+        <Pressable
+          style={[styles.backdrop, { backgroundColor: colors.overlay }]}
+          onPress={() => setResetOpen(false)}
+        >
+          <Pressable
+            onPress={(e) => e.stopPropagation()}
+            style={[
+              styles.modalBox,
+              { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.xl },
+            ]}
+          >
+            <Text style={[typography.h2, { color: colors.text }]}>Reset Password</Text>
+            <Text style={[typography.bodySmall, { color: colors.textSecondary }]}>
+              Enter the email linked to your account and we&apos;ll send a reset link.
+            </Text>
+            <Input
+              label="Email"
+              placeholder="you@example.com"
+              value={resetEmail}
+              onChangeText={setResetEmail}
+              autoCapitalize="none"
+              keyboardType="email-address"
+            />
+            <View style={styles.modalActions}>
+              <Button
+                title="Cancel"
+                variant="outline"
+                onPress={() => setResetOpen(false)}
+                style={{ flex: 1 }}
+              />
+              <Button
+                title="Send Link"
+                loading={resetLoading}
+                onPress={handlePasswordReset}
+                style={{ flex: 1 }}
+              />
             </View>
-            <View
-                style={{
-                    alignItems: "center",
-                    justifyContent: "space-evenly",
-                    gap: 15,
-                }}
-            >
-                <TouchableOpacity style={styles.buttonWrapper} onPress={handleSubmit}>
-                    <Text style={styles.buttonText}>Sign In</Text>
-                </TouchableOpacity>
-            </View>
-        </View>
-    );
-};
+          </Pressable>
+        </Pressable>
+      </Modal>
+    </Screen>
+  );
+}
 
 const styles = StyleSheet.create({
-    rootContainer: {
-        display: "flex",
-        flexDirection: "column",
-        paddingHorizontal: 28,
-        paddingVertical: 60,
-        height: "100%",
-        width: "100%",
-        backgroundColor: "#f5f5f5",
-    },
-    header: {
-        width: "100%",
-        flexDirection: "row",
-        flexWrap: "wrap",
-        justifyContent: "center",
-        marginTop: 20,
-        marginBottom: 30,
-    },
-    headerText: {
-        color: "#FF5A5F",
-        fontSize: 40,
-        fontWeight: "800",
-        textAlign: "center",
-        flexWrap: "wrap",
-    },
-    inputWrapper: {
-        width: "80%",
-        marginVertical: 3,
-    },
-    input: {
-        color: "black",
-        height: 40,
-        margin: 12,
-        padding: 10,
-        backgroundColor: "white",
-        borderRadius: 6,
-        borderColor: "black",
-        borderWidth: 1,
-    },
-    buttonProviderContainer: {
-        backgroundColor: "white",
-        padding: 15,
-        borderRadius: 7,
-        marginVertical: 25,
-        width: "55%",
-        flexDirection: "row",
-        justifyContent: "space-between",
-        alignItems: "center",
-    },
-    buttonContainer: {
-        backgroundColor: "white",
-        padding: 15,
-        borderRadius: 7,
-        marginVertical: 25,
-        width: "55%",
-        alignItems: "center",
-    },
-    passwordInputWrapper: {
-        flexDirection: "column",
-        width: "100%",
-        alignItems: "center",
-    },
-
-    buttonWrapper: {
-        display: "flex",
-        width: 235,
-        height: 55,
-        padding: 10,
-        flexDirection: "row",
-        justifyContent: "center",
-        alignItems: "center",
-        borderRadius: 16,
-        backgroundColor: "#F76E6E",
-
-        flex: 0,
-        gap: 10,
-    },
-    buttonText: {
-        color: "#000",
-        textAlign: "center",
-    },
-    appleButtonWrapper: {
-        display: "flex",
-        width: 235,
-        height: 55,
-        padding: 10,
-        flexDirection: "row",
-        justifyContent: "center",
-        alignItems: "center",
-        borderRadius: 16,
-        backgroundColor: "black",
-
-        flex: 0,
-        gap: 10,
-    },
-    googleButtonWrapper: {
-        display: "flex",
-        width: 235,
-        height: 55,
-        padding: 10,
-        flexDirection: "row",
-        justifyContent: "center",
-        alignItems: "center",
-        borderRadius: 16,
-        backgroundColor: "#39ACFF",
-
-        flex: 0,
-        gap: 10,
-    },
-    providerButtonText: {
-        color: "white",
-        textAlign: "center",
-    },
+  content: {
+    flexGrow: 1,
+    paddingTop: 12,
+    gap: 22,
+  },
+  backBtn: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  header: {
+    gap: 6,
+  },
+  formCard: {
+    gap: 16,
+  },
+  forgotLink: {
+    alignSelf: "flex-end",
+    marginTop: -6,
+  },
+  errorBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    padding: 12,
+  },
+  errorText: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  bottomRow: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: 8,
+  },
+  backdrop: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+  },
+  modalBox: {
+    width: "100%",
+    maxWidth: 380,
+    borderWidth: 1,
+    padding: 22,
+    gap: 14,
+  },
+  modalActions: {
+    flexDirection: "row",
+    gap: 10,
+  },
 });
-
-export default SignInPage;

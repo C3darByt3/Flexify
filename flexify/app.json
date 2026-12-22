@@ -4,7 +4,7 @@
     "slug": "flexify",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/Flexify_logo.png",
+    "icon": "./assets/flexify-logo.png",
     "scheme": "flexify",
     "userInterfaceStyle": "automatic",
     "splash": {
@@ -33,23 +33,7 @@
     },
     "plugins": [
       "expo-router",
-      "expo-secure-store",
-      [
-        "@morrowdigital/watermelondb-expo-plugin"
-      ],
-      [
-        "expo-build-properties",
-        {
-          "android": {
-            "kotlinVersion": "1.6.10",
-            "packagingOptions": {
-              "pickFirst": [
-                "**/libc++_shared.so"
-              ]
-            }
-          }
-        }
-      ]
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true

@@ -1,38 +1,16 @@
-import { Stack, Slot } from "expo-router";
-import { Modal, View, Text, StyleSheet } from "react-native";
 import React from "react";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { Stack } from "expo-router";
+import { useTheme } from "@/theme/ThemeProvider";
 
-export default function Layout() {
-  console.log("Create account layout");
+export default function CreateAccountLayout() {
+  const { colors } = useTheme();
 
   return (
-    <GestureHandlerRootView style={styles.rootContainer}>
-      <Stack
-        screenOptions={{
-          headerStyle: {
-            backgroundColor: "#f4511e",
-          },
-          headerTintColor: "white",
-          headerTitleStyle: {
-            fontWeight: "bold",
-          },
-        }}
-      />
-    </GestureHandlerRootView>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: colors.background },
+      }}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  rootContainer: {
-    display: "flex",
-    flexDirection: "column",
-    width: "100%",
-    height: "100%",
-    backgroundColor: "white",
-  },
-  headerText: {
-    marginTop: 60,
-    backgroundColor: "red",
-  },
-});
