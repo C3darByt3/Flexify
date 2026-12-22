@@ -348,7 +348,7 @@ export default function ProfileScreen() {
         onConfirm={async () => {
           setSignOutConfirm(false);
           await signOut();
-          router.replace("/auth/");
+          router.replace("/auth");
         }}
       />
     </Screen>

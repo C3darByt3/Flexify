@@ -67,7 +67,7 @@ export default function WelcomeScreen() {
           title="Get Started"
           size="lg"
           fullWidth
-          onPress={() => router.push("/auth/create-account/")}
+          onPress={() => router.push("/auth/create-account")}
           rightIcon={<Ionicons name="arrow-forward" size={18} color="#FFFFFF" />}
         />
         <Button

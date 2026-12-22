@@ -303,7 +303,7 @@ export default function ExercisePickerModal() {
                 onPress={() => fetchNextPage()}
                 style={{ marginTop: 6 }}
               />
-            ) : null
+            ) : undefined
           }
         />
       )}

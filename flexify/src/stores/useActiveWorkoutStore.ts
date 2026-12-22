@@ -2,7 +2,7 @@ import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist, StateStorage } from "zustand/middleware";
-import { v4 as uuid } from "uuid";
+import { uuid } from "@/utils/uuid";
 import {
   ActiveSet,
   ActiveWorkout,

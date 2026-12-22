@@ -34,7 +34,7 @@ export default function HomeTabsLayout() {
           options={{
             title: "Home",
             tabBarIcon: ({ color, focused }) => (
-              <Ionicons name={focused ? "home" : "home-outline"} size={22} color={color} />
+              <Ionicons name={focused ? "home" : "home-outline"} size={22} color={String(color)} />
             ),
           }}
         />
@@ -43,7 +43,7 @@ export default function HomeTabsLayout() {
           options={{
             title: "Routines",
             tabBarIcon: ({ color, focused }) => (
-              <Ionicons name={focused ? "barbell" : "barbell-outline"} size={23} color={color} />
+              <Ionicons name={focused ? "barbell" : "barbell-outline"} size={23} color={String(color)} />
             ),
           }}
         />
@@ -55,7 +55,7 @@ export default function HomeTabsLayout() {
               <Ionicons
                 name={focused ? "stats-chart" : "stats-chart-outline"}
                 size={21}
-                color={color}
+                color={String(color)}
               />
             ),
           }}
@@ -65,7 +65,7 @@ export default function HomeTabsLayout() {
           options={{
             title: "Profile",
             tabBarIcon: ({ color, focused }) => (
-              <Ionicons name={focused ? "person" : "person-outline"} size={22} color={color} />
+              <Ionicons name={focused ? "person" : "person-outline"} size={22} color={String(color)} />
             ),
           }}
         />

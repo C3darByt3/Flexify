@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { v4 as uuid } from "uuid";
+import { uuid } from "@/utils/uuid";
 import supabaseClient from "@/supabase/supabase";
 import { useAuth } from "@/providers/AuthProvider";
 import { ExerciseDbItem, RoutineExercise, RoutinePlan, SplitType } from "@/types/models";
