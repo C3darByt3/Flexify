@@ -143,11 +143,11 @@ account in App Store Connect.
 
 ### Task 1 (2026-12-23)
 
-- **Owner steps are still to do:** deploy `delete-account`, then re-run
-  `init_database.sql`. Until the function is deployed, Delete Account shows an
-  error and changes nothing.
+- The `delete-account` function and the new photo rules went live on the
+  Supabase project on 2026-12-23. **Owner, still to do:** delete a throwaway
+  account from the app to test the whole flow.
 - Tested with a stand-in Supabase server, a local Postgres and the web build.
-  Not tested: the deployed function, a real Supabase project, or an iPhone.
+  Not tested: a real deletion on the live project, or an iPhone.
 - On a real iPhone, check that the confirmation box closes properly when
   deletion returns the user to the welcome screen.
 - `flexify/supabase/functions/*/index.ts` runs on Deno, so `tsconfig.json`
