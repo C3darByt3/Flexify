@@ -4,17 +4,9 @@
     "slug": "flexify",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/flexify-logo.png",
+    "icon": "./assets/Flexify_logo.png",
     "scheme": "flexify",
     "userInterfaceStyle": "automatic",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
-    "assetBundlePatterns": [
-      "**/*"
-    ],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.ascentia.flexify"
@@ -33,7 +25,21 @@
     },
     "plugins": [
       "expo-router",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#ffffff"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Flexify to access your photos to set a profile avatar."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

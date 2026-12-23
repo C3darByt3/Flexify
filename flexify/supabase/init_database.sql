@@ -172,6 +172,7 @@ create index if not exists idx_body_metrics_user_recorded
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
+set search_path = public
 as $$
 begin
   new.updated_at = now();
@@ -272,6 +273,8 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+
 -- Backfill profiles for any auth.users created before this script ran
 insert into public.profiles (id, full_name, avatar_url)
 select
@@ -296,28 +299,28 @@ drop policy if exists "Users can view own profile" on public.profiles;
 create policy "Users can view own profile"
   on public.profiles for select
   to authenticated
-  using (auth.uid() = id);
+  using ((select auth.uid()) = id);
 
 drop policy if exists "Users can insert own profile" on public.profiles;
 create policy "Users can insert own profile"
   on public.profiles for insert
   to authenticated
-  with check (auth.uid() = id);
+  with check ((select auth.uid()) = id);
 
 drop policy if exists "Users can update own profile" on public.profiles;
 create policy "Users can update own profile"
   on public.profiles for update
   to authenticated
-  using (auth.uid() = id)
-  with check (auth.uid() = id);
+  using ((select auth.uid()) = id)
+  with check ((select auth.uid()) = id);
 
 -- routine_plans
 drop policy if exists "Users can manage own routine plans" on public.routine_plans;
 create policy "Users can manage own routine plans"
   on public.routine_plans for all
   to authenticated
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 -- exercises
 drop policy if exists "Users can manage exercises in own routines" on public.exercises;
@@ -329,7 +332,7 @@ create policy "Users can manage exercises in own routines"
       select 1
       from public.routine_plans rp
       where rp.id = exercises.routinekey
-        and rp.user_id = auth.uid()
+        and rp.user_id = (select auth.uid())
     )
   )
   with check (
@@ -337,7 +340,7 @@ create policy "Users can manage exercises in own routines"
       select 1
       from public.routine_plans rp
       where rp.id = exercises.routinekey
-        and rp.user_id = auth.uid()
+        and rp.user_id = (select auth.uid())
     )
   );
 
@@ -346,16 +349,16 @@ drop policy if exists "Users can manage own routine sessions" on public.routine_
 create policy "Users can manage own routine sessions"
   on public.routine_sessions for all
   to authenticated
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 -- body_metrics
 drop policy if exists "Users can manage own body metrics" on public.body_metrics;
 create policy "Users can manage own body metrics"
   on public.body_metrics for all
   to authenticated
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 -- ============================================================================
 -- 5. STORAGE BUCKET & POLICIES (Profile Avatars)

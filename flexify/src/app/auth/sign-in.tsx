@@ -146,7 +146,7 @@ export default function SignInScreen() {
 
       <View style={styles.bottomRow}>
         <Text style={{ color: colors.textSecondary }}>New to Flexify? </Text>
-        <Pressable onPress={() => router.replace("/auth/create-account/")}>
+        <Pressable onPress={() => router.replace("/auth/create-account")}>
           <Text style={{ color: colors.primary, fontWeight: "700" }}>Create Account</Text>
         </Pressable>
       </View>

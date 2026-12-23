@@ -22,10 +22,10 @@ Please note that this application is a WIP and features are subject to change an
 
 ## Tech Stack
 
-- **Framework:** React Native (`0.73`), Expo (`SDK 50`), Expo Router (`v3`), TypeScript
+- **Framework:** React Native (`0.88`), Expo (`SDK 58`), Expo Router (`~58`), TypeScript
 - **Backend & Auth:** Supabase (PostgreSQL, Row Level Security, Auth, Storage)
-- **State & Data Fetching:** TanStack React Query (`v5`), Zustand (`v4` + AsyncStorage persistence)
-- **UI, Charts & Animations:** Custom Dark/Light Theme Engine, React Native Reanimated (`v3`), `react-native-svg`, `react-native-calendars`, `@expo/vector-icons`
+- **State & Data Fetching:** TanStack React Query (`v5`), Zustand (`v5` + AsyncStorage persistence)
+- **UI, Charts & Animations:** Custom Dark/Light Theme Engine, React Native Reanimated (`v4`), `react-native-svg`, `react-native-calendars`, `@expo/vector-icons`
 - **Validation & Security:** Zod, `expo-secure-store` + AES-256 (`aes-js`) encrypted native session storage
 - **Exercise Data:** ExerciseDB Open V1 API (`oss.exercisedb.dev`)
 
@@ -60,9 +60,9 @@ Getting Started
 2. Paste and run the entire contents of flexify/supabase/init_database.sql to create all tables (profiles, routine_plans, exercises, routine_sessions, body_metrics), triggers, Row Level Security policies, and the avatars storage bucket.
 3. (Recommended) Under Authentication → Providers → Email, disable Confirm email for instant sign-up during development.
 3. Configure Environment Variables
-Create a .env file inside flexify/ (see flexify/.env.example):
-SUPABASE_URL=https://your-project-ref.supabase.co
-SUPABASE_KEY=your-supabase-anon-public-key
+Create a .env file inside flexify/:
+EXPO_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+EXPO_PUBLIC_SUPABASE_KEY=your-supabase-anon-public-key
 4. Install & Run
 cd flexify
 npm install

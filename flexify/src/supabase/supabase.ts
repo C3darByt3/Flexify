@@ -1,16 +1,17 @@
 //File to initialize supabase client and create a context for the client
-import "react-native-url-polyfill/auto";
 import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage"; //react native async storage
 import { createClient } from "@supabase/supabase-js";
 import * as aesjs from "aes-js"; //handles encryption and decryption
 import * as SecureStore from "expo-secure-store"; //expo secure store
 import "react-native-get-random-values"; //polyfill for web crypto
-import { SUPABASE_KEY, SUPABASE_URL } from "@env";
 
-// Ensure that SUPABASE_URL and SUPABASE_KEY are defined
-if (!SUPABASE_URL || !SUPABASE_KEY) {
-  throw new Error("Supabase URL or Supabase Key is not defined.");
+const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
+const supabaseKey = process.env.EXPO_PUBLIC_SUPABASE_KEY;
+
+// Ensure that EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_KEY are defined
+if (!supabaseUrl || !supabaseKey) {
+  throw new Error("EXPO_PUBLIC_SUPABASE_URL or EXPO_PUBLIC_SUPABASE_KEY is not defined.");
 }
 
 // As Expo's SecureStore does not support values larger than 2048
@@ -82,7 +83,7 @@ const webStorage = {
 };
 
 //Creating single supabase client to be used in app
-const supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY, {
+const supabaseClient = createClient(supabaseUrl, supabaseKey, {
   auth: {
     storage: Platform.OS === "web" ? webStorage : new LargeSecureStore(),
     autoRefreshToken: !isServer,
