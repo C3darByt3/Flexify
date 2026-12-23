@@ -17,8 +17,9 @@ const deps: AccountDeps = {
   async getUserId(token) {
     const { data, error } = await admin.auth.getUser(token);
     if (!error) return data.user.id;
-    // Only a rejected token means "not signed in". An outage must not.
-    if (error.status === 401 || error.status === 403) return null;
+    // 403 means the user's token was rejected. Anything else is a server
+    // problem (401 is a bad server key), which must not sign the user out.
+    if (error.status === 403) return null;
     throw error;
   },
   async listFolder(folder, offset, limit) {
