@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { decode } from "base64-arraybuffer";
 import supabaseClient from "@/supabase/supabase";
 import { useAuth } from "@/providers/AuthProvider";
+import { removeOldAvatars } from "@/services/avatarStorage";
 import { Profile } from "@/types/models";
 
 export const PROFILE_QUERY_KEY = "profile";
@@ -132,6 +133,8 @@ export function useUploadAvatarMutation() {
         .upsert({ id: user.id, avatar_url: publicUrl }, { onConflict: "id" });
 
       if (profileError) throw profileError;
+
+      await removeOldAvatars(user.id, filePath);
 
       return publicUrl;
     },

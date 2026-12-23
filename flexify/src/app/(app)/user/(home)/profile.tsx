@@ -44,7 +44,7 @@ const LEVELS: Array<{ id: ExperienceLevel; label: string }> = [
 const REST_PRESETS = [60, 90, 120, 180];
 
 export default function ProfileScreen() {
-  const { user, signOut } = useAuth();
+  const { user, signOut, deleteAccount } = useAuth();
   const { colors, typography, mode, setMode } = useTheme();
   const weightUnit = usePreferencesStore((s) => s.weightUnit);
   const setWeightUnit = usePreferencesStore((s) => s.setWeightUnit);
@@ -65,6 +65,8 @@ export default function ProfileScreen() {
   const [level, setLevel] = useState<ExperienceLevel>("intermediate");
   const [weeklyGoal, setWeeklyGoal] = useState(4);
   const [signOutConfirm, setSignOutConfirm] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (!profile) return;
@@ -119,6 +121,24 @@ export default function ProfileScreen() {
       showToast("Profile saved!", "success");
     } catch (e: any) {
       showToast(e?.message || "Failed to save profile", "error");
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    setDeleting(true);
+    try {
+      const result = await deleteAccount();
+      router.replace("/auth");
+      if (result === "deleted") {
+        showToast("Your account was deleted.", "success");
+      } else {
+        showToast("Your session ended. Sign in again to check your account.", "info");
+      }
+    } catch (e: any) {
+      showToast(e?.message || "Failed to delete account", "error");
+    } finally {
+      setDeleting(false);
+      setDeleteConfirm(false);
     }
   };
 
@@ -319,7 +339,7 @@ export default function ProfileScreen() {
         </View>
       </Card>
 
-      {/* Quick Tools & Sign Out */}
+      {/* Quick Tools & Account */}
       <Card style={styles.sectionCard}>
         <Button
           title="Open Smart Split Builder"
@@ -336,6 +356,14 @@ export default function ProfileScreen() {
           textStyle={{ color: colors.danger }}
           leftIcon={<Ionicons name="log-out-outline" size={18} color={colors.danger} />}
         />
+        <Button
+          title="Delete Account"
+          variant="ghost"
+          fullWidth
+          onPress={() => setDeleteConfirm(true)}
+          textStyle={{ color: colors.danger }}
+          leftIcon={<Ionicons name="trash-outline" size={18} color={colors.danger} />}
+        />
       </Card>
 
       <ConfirmDialog
@@ -350,6 +378,17 @@ export default function ProfileScreen() {
           await signOut();
           router.replace("/auth");
         }}
+      />
+
+      <ConfirmDialog
+        visible={deleteConfirm}
+        title="Delete Account?"
+        message="This permanently deletes your profile, routines, workout history and photo. This can't be undone."
+        confirmLabel="Delete Account"
+        destructive
+        loading={deleting}
+        onCancel={() => setDeleteConfirm(false)}
+        onConfirm={handleDeleteAccount}
       />
     </Screen>
   );

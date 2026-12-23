@@ -24,8 +24,8 @@ alongside 1. Settle the question in 5 early. Do 6 last.
   `flexify/src/supabase/supabase.ts`. See `flexify/.env.example`. They are
   readable in the shipped app, so never put a `service_role` key there.
 - Sign-in is email and password only, so Sign in with Apple isn't required.
-- There are no automated tests yet. `npm test` runs in watch mode; use
-  `npx jest --ci` in scripts.
+- Tests cover account deletion and photo cleanup only. `npm test` runs in watch
+  mode; use `npx jest --ci` in scripts.
 - Checks to run from `flexify/`: `npx tsc --noEmit` and
   `npx expo export --platform ios`. Both passed on 2026-12-23. No native iOS
   build or device test has been done on SDK 58.
@@ -44,20 +44,20 @@ alongside 1. Settle the question in 5 early. Do 6 last.
 Apple guideline 5.1.1(v): apps that let people create an account must let them
 delete it in the app.
 
-- [ ] Add "Delete Account" with a confirmation to
+- [x] Add "Delete Account" with a confirmation to
       `flexify/src/app/(app)/user/(home)/profile.tsx`
-- [ ] Add a Supabase Edge Function that deletes the signed-in user. Take the
+- [x] Add a Supabase Edge Function that deletes the signed-in user. Take the
       user from their verified token, never from the request body, and keep the
       `service_role` key on the server
-- [ ] Delete the user's files in the `avatars` bucket too. Table rows already
+- [x] Delete the user's files in the `avatars` bucket too. Table rows already
       cascade from `auth.users`; storage files don't
-- [ ] After deletion, clear the local session, active workout and query cache,
+- [x] After deletion, clear the local session, active workout and query cache,
       as `signOut` does in `flexify/src/providers/AuthProvider.tsx`
-- [ ] Scope the `avatars` upload, update and delete policies in
+- [x] Scope the `avatars` upload, update and delete policies in
       `flexify/supabase/init_database.sql` to the user's own folder. Uploads
       already use `<user id>/avatar-<timestamp>`, in
       `flexify/src/hooks/queries/useProfile.ts`
-- [ ] Remove a user's old photo when they upload a new one
+- [x] Remove a user's old photo when they upload a new one
 
 **Owner:** deploy the function and re-run `init_database.sql` in Supabase.
 
@@ -141,7 +141,24 @@ account in App Store Connect.
 
 ## Notes
 
-_None yet._
+### Task 1 (2026-12-23)
+
+- **Owner steps are still to do:** deploy `delete-account`, then re-run
+  `init_database.sql`. Until the function is deployed, Delete Account shows an
+  error and changes nothing.
+- Tested with a stand-in Supabase server, a local Postgres and the web build.
+  Not tested: the deployed function, a real Supabase project, or an iPhone.
+- On a real iPhone, check that the confirmation box closes properly when
+  deletion returns the user to the welcome screen.
+- `flexify/supabase/functions/*/index.ts` runs on Deno, so `tsconfig.json`
+  leaves it out. Keep logic in `handler.ts`, where Jest and `tsc` cover it.
+- For task 4's privacy policy:
+  - The `avatars` bucket is public: anyone with a photo's URL can open it.
+    Listing is now limited to the user's own folder.
+  - A deleted photo may stay in caches for a while.
+  - Deleting an account ends its sessions, but an access token already issued
+    works until it expires (1 hour by default).
+  - Theme, unit and rest timer preferences stay on the device.
 
 ## References
 

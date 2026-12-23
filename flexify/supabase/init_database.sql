@@ -368,25 +368,49 @@ insert into storage.buckets (id, name, public)
 values ('avatars', 'avatars', true)
 on conflict (id) do update set public = true;
 
+-- Photos load through the bucket's public URLs, which don't need a policy. Every
+-- policy below is limited to the user's own folder, avatars/<user id>/, so
+-- nobody can list, replace or delete another user's files.
 drop policy if exists "Public can read avatars" on storage.objects;
-create policy "Public can read avatars"
+drop policy if exists "Users can list own avatars" on storage.objects;
+create policy "Users can list own avatars"
   on storage.objects for select
-  using (bucket_id = 'avatars');
+  to authenticated
+  using (
+    bucket_id = 'avatars'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  );
 
 drop policy if exists "Authenticated users can upload avatars" on storage.objects;
-create policy "Authenticated users can upload avatars"
+drop policy if exists "Users can upload own avatars" on storage.objects;
+create policy "Users can upload own avatars"
   on storage.objects for insert
   to authenticated
-  with check (bucket_id = 'avatars');
+  with check (
+    bucket_id = 'avatars'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  );
 
 drop policy if exists "Authenticated users can update avatars" on storage.objects;
-create policy "Authenticated users can update avatars"
+drop policy if exists "Users can update own avatars" on storage.objects;
+create policy "Users can update own avatars"
   on storage.objects for update
   to authenticated
-  using (bucket_id = 'avatars');
+  using (
+    bucket_id = 'avatars'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  )
+  with check (
+    bucket_id = 'avatars'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  );
 
 drop policy if exists "Authenticated users can delete avatars" on storage.objects;
-create policy "Authenticated users can delete avatars"
+drop policy if exists "Users can delete own avatars" on storage.objects;
+create policy "Users can delete own avatars"
   on storage.objects for delete
   to authenticated
-  using (bucket_id = 'avatars');
+  using (
+    bucket_id = 'avatars'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  );

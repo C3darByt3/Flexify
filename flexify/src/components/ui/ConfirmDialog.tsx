@@ -27,12 +27,13 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   onCancel,
 }) => {
   const { colors, radius } = useTheme();
+  const dismiss = loading ? undefined : onCancel;
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={dismiss}>
       <Pressable
         style={[styles.backdrop, { backgroundColor: colors.overlay }]}
-        onPress={onCancel}
+        onPress={dismiss}
       >
         <Pressable
           onPress={(e) => e.stopPropagation()}
