@@ -256,6 +256,9 @@ export default function ProgressScreen() {
       {/* Personal Records */}
       <View style={styles.prSection}>
         <Text style={[typography.h3, { color: colors.text }]}>Personal Records</Text>
+        <Text style={[typography.bodySmall, { color: colors.textSecondary }]}>
+          Est 1RM is an estimate based on your logged sets (Epley formula), not a tested max.
+        </Text>
         {allPRs.length > 4 ? (
           <Input
             placeholder="Filter exercises..."

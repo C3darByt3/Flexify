@@ -7,3 +7,4 @@ export { EmptyState } from "./EmptyState";
 export { Skeleton } from "./Skeleton";
 export { ToastContainer } from "./ToastContainer";
 export { ConfirmDialog } from "./ConfirmDialog";
+export { TextLink } from "./TextLink";

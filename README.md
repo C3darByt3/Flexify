@@ -36,6 +36,7 @@ Please note that this application is a WIP and features are subject to change an
 ```text
 Flexify/
 ├── README.md
+├── docs/                              # Public website: home, privacy policy, support
 └── flexify/                           # Expo / React Native app root
     ├── supabase/
     │   ├── functions/delete-account/  # Edge Function that deletes the signed-in user
