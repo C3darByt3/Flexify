@@ -60,7 +60,7 @@ Getting Started
 2. Paste and run the entire contents of flexify/supabase/init_database.sql to create all tables (profiles, routine_plans, exercises, routine_sessions, body_metrics), triggers, Row Level Security policies, and the avatars storage bucket.
 3. (Recommended) Under Authentication → Providers → Email, disable Confirm email for instant sign-up during development.
 3. Configure Environment Variables
-Create a .env file inside flexify/:
+Create a .env file inside flexify/ (copy flexify/.env.example):
 EXPO_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
 EXPO_PUBLIC_SUPABASE_KEY=your-supabase-anon-public-key
 4. Install & Run
