@@ -26,7 +26,9 @@ import {
   ConfirmDialog,
   Input,
   Screen,
+  TextLink,
 } from "@/components/ui";
+import { EXERCISE_DATA_URL, PRIVACY_URL, SUPPORT_URL } from "@/constants/links";
 
 const GOALS: Array<{ id: FitnessGoal; label: string }> = [
   { id: "hypertrophy", label: "Build Muscle" },
@@ -339,6 +341,19 @@ export default function ProfileScreen() {
         </View>
       </Card>
 
+      {/* Help & About */}
+      <Card style={styles.sectionCard}>
+        <Text style={[typography.h3, { color: colors.text }]}>Help & About</Text>
+        <TextLink title="Privacy Policy" url={PRIVACY_URL} style={styles.linkRow} />
+        <TextLink title="Support" url={SUPPORT_URL} style={styles.linkRow} />
+        <Text style={[typography.bodySmall, { color: colors.textSecondary }]}>
+          Flexify isn't medical advice. Check with a doctor before starting a new exercise program.
+        </Text>
+        <Text style={[typography.bodySmall, { color: colors.textSecondary }]}>
+          Exercise data by <TextLink title="AscendAPI" url={EXERCISE_DATA_URL} />
+        </Text>
+      </Card>
+
       {/* Quick Tools & Account */}
       <Card style={styles.sectionCard}>
         <Button
@@ -454,6 +469,10 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 8,
     flexWrap: "wrap",
+  },
+  linkRow: {
+    fontSize: 15,
+    paddingVertical: 6,
   },
   chipRow: {
     flexDirection: "row",

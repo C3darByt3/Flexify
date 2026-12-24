@@ -100,12 +100,12 @@ the bundle ID and the name "Flexify" are available.
 
 ### 4. Privacy, support and health wording
 
-- [ ] Draft a privacy policy covering email, name, age, height, weight,
+- [x] Draft a privacy policy covering email, name, age, height, weight,
       workouts and profile photo, plus Supabase, the exercise API, how long
       data is kept, and how to delete it
-- [ ] Draft a support page with a contact address
-- [ ] Link both from the Profile screen, and the policy from sign-up
-- [ ] Add a short "not medical advice" note, and say that estimated 1RM is an
+- [x] Draft a support page with a contact address
+- [x] Link both from the Profile screen, and the policy from sign-up
+- [x] Add a short "not medical advice" note, and say that estimated 1RM is an
       estimate (Epley formula, in `flexify/src/utils/analytics.ts`)
 
 **Owner:** review the text, choose a contact email, and host both pages at
@@ -159,6 +159,23 @@ account in App Store Connect.
   - Deleting an account ends its sessions, but an access token already issued
     works until it expires (1 hour by default).
   - Theme, unit and rest timer preferences stay on the device.
+
+### Task 4 (2026-12-23)
+
+- The website is in `docs/`: home, privacy policy and support. **Owner, still to
+  do:** turn on GitHub Pages (Settings > Pages > Deploy from a branch, folder
+  `/docs`). The app's links don't work until then.
+- If the web address changes, edit `flexify/src/constants/links.ts`. If the
+  contact email changes, replace it in every page in `docs/`.
+- Update `docs/privacy.html` and its date whenever the app collects or sends
+  something new, such as analytics.
+- For task 5: the exercise API's terms (<https://oss.exercisedb.dev/docs>) allow
+  non-commercial apps only and require credit to AscendAPI. The Profile screen
+  now shows that credit. A paid app needs a paid plan or another source.
+  Owner's answer (2026-12-24): Flexify may make money, so plan for one of those
+  before launch.
+- Found, not fixed: switching between lbs and kg changes the label but doesn't
+  convert saved numbers. The support page says so.
 
 ## References
 

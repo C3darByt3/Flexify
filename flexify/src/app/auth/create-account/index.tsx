@@ -4,7 +4,8 @@ import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { z } from "zod";
 import supabaseClient from "@/supabase/supabase";
-import { Badge, Button, Card, Input, Screen } from "@/components/ui";
+import { Badge, Button, Card, Input, Screen, TextLink } from "@/components/ui";
+import { PRIVACY_URL } from "@/constants/links";
 import { useTheme } from "@/theme/ThemeProvider";
 import { useToastStore } from "@/stores/useToastStore";
 import { usePreferencesStore } from "@/stores/usePreferencesStore";
@@ -348,6 +349,11 @@ export default function CreateAccountScreen() {
                 <Text style={[styles.errorText, { color: colors.danger }]}>{serverError}</Text>
               </View>
             ) : null}
+
+            <Text style={[typography.bodySmall, { color: colors.textSecondary }]}>
+              See how we handle your data in our{" "}
+              <TextLink title="Privacy Policy" url={PRIVACY_URL} />.
+            </Text>
 
             <Button
               title="Complete Sign Up"
