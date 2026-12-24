@@ -172,6 +172,8 @@ account in App Store Connect.
 - For task 5: the exercise API's terms (<https://oss.exercisedb.dev/docs>) allow
   non-commercial apps only and require credit to AscendAPI. The Profile screen
   now shows that credit. A paid app needs a paid plan or another source.
+  Owner's answer (2026-12-24): Flexify may make money, so plan for one of those
+  before launch.
 - Found, not fixed: switching between lbs and kg changes the label but doesn't
   convert saved numbers. The support page says so.
 
