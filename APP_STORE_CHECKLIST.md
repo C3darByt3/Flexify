@@ -11,7 +11,7 @@ can each be done in a separate session. Last updated 2026-12-24.
 | 2. Password reset | Not started |
 | 3. App config | Not started |
 | 4. Privacy, support and health | Merged (#35). Website not switched on yet |
-| 5. Exercise data licence | **Blocks launch.** Needs a paid plan or another source |
+| 5. Exercise data licence | Fine for a free launch. **Blocks charging money** |
 | 6. Final checks | Not started, do last |
 
 Tasks 1 and 4 are in `application/prerelease` but not yet in `main`.
@@ -24,7 +24,7 @@ Tasks 1 and 4 are in `application/prerelease` but not yet in `main`.
 - [ ] Open both pages and send a test email to the contact address
 - [ ] Delete a throwaway account in the app, never a real one, and check that
       the user and their photo are gone from Supabase
-- [ ] Choose where exercise data will come from (task 5)
+- [ ] Get AscendAPI's written OK for a free App Store app (task 5)
 
 ## How to use this file
 
@@ -39,8 +39,8 @@ Tasks 1 and 4 are in `application/prerelease` but not yet in `main`.
 - When a task is finished, tick its boxes and add a line under "Notes" with
   anything the next session needs to know.
 
-**Order:** settle 5 first, because it affects cost, the app's code and the
-privacy policy. 2 and 3 can be done at any time. Do 6 last.
+**Order:** 2, then 3, then 6. Task 5's second part waits until Flexify is about
+to make money.
 
 ## Project facts
 
@@ -144,17 +144,36 @@ The app loads exercises and GIFs from the free ExerciseDB API, made by AscendAPI
 only and require credit. Apple guideline 5.2.2 requires permission under a
 third-party service's terms.
 
-- [x] **Owner decided (2026-12-24):** Flexify may make money
+**Owner decided (2026-12-24):** launch completely free, then make money once
+there is a user base. Until the data is replaced, Flexify must have no price,
+subscriptions, ads or in-app purchases.
+
+Before the free launch:
+
 - [x] Read the terms at <https://oss.exercisedb.dev/docs>
 - [x] Credit AscendAPI (Profile screen, "Help & About")
-- [ ] Compare AscendAPI's paid plan with other sources: price, commercial
-      licence, animations, and whether data may be stored
-- [ ] **Owner to choose** a plan or source
+- [ ] **Owner:** get written confirmation from support@ascendapi.com that a free
+      App Store app is allowed, and keep it in case Apple asks
+- [ ] Check that exercise search copes when the API's strict rate limits are hit
+
+Before making any money:
+
+- [ ] **Owner to choose** a source. Check prices and read the full licence first.
+      The prices below came from search results on 2026-12-24
 - [ ] Switch the app to it. If it needs a secret key, call it from a Supabase
       Edge Function, because anything in the app can be read by users
-- [ ] Handle saved routines: the `exercises` table stores GIF links and
+- [ ] Convert saved routines: the `exercises` table stores GIF links and
       instructions from the free API
 - [ ] Update the credit and `docs/privacy.html` if the provider changes
+- [ ] Release the switch before turning on any way of making money
+
+| Option | One-time price | Notes |
+|---|---|---|
+| MoveKit Complete (suggested) | $399 | 711 animated exercises. Try the free sample first |
+| RepDB Standard | $499 | 728 exercises, about 571 animated. Partly AI-made art |
+| ExerciseDB.io Starter | $199 | 1,394 exercises. Ask who made the GIFs |
+| AscendAPI dataset | from $300 | 1,500 exercises. Confirm the files may be stored |
+| free-exercise-db | Free | Text only: its photos aren't cleared for commercial use |
 
 ### 6. Final checks
 
