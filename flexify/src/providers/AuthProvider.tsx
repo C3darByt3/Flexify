@@ -3,6 +3,7 @@ import { AppState, Platform } from "react-native";
 import { Session, User } from "@supabase/supabase-js";
 import { useQueryClient } from "@tanstack/react-query";
 import supabaseClient from "@/supabase/supabase";
+import { requestAccountDeletion } from "@/services/accountDeletion";
 import { useActiveWorkoutStore } from "@/stores/useActiveWorkoutStore";
 
 interface AuthContextValue {
@@ -10,6 +11,8 @@ interface AuthContextValue {
   user: User | null;
   isLoading: boolean;
   signOut: () => Promise<void>;
+  /** Throws, leaving the user signed in, if the account could not be deleted. */
+  deleteAccount: () => Promise<"deleted" | "session-ended">;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -68,6 +71,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     queryClient.clear();
   };
 
+  const deleteAccount = async () => {
+    const result = await requestAccountDeletion();
+    // "local" clears this device's session even if the connection drops now.
+    await supabaseClient.auth.signOut({ scope: "local" });
+    discardWorkout();
+    queryClient.clear();
+    return result;
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -75,6 +87,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         user: session?.user ?? null,
         isLoading,
         signOut,
+        deleteAccount,
       }}
     >
       {children}

@@ -17,5 +17,10 @@
     "**/*.tsx",
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
+  ],
+  // Edge Function entry files run on Deno, which resolves imports differently.
+  "exclude": [
+    "node_modules",
+    "supabase/functions/*/index.ts"
   ]
 }

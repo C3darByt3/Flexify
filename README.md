@@ -38,6 +38,7 @@ Flexify/
 ├── README.md
 └── flexify/                           # Expo / React Native app root
     ├── supabase/
+    │   ├── functions/delete-account/  # Edge Function that deletes the signed-in user
     │   └── init_database.sql          # Idempotent schema, triggers, RLS & storage setup
     └── src/
         ├── app/                       # Expo Router screens (Auth, 4-Tab Home, Modals, Workout)
@@ -59,6 +60,7 @@ Getting Started
 1. Open your Supabase project dashboard → SQL Editor → New Query.
 2. Paste and run the entire contents of flexify/supabase/init_database.sql to create all tables (profiles, routine_plans, exercises, routine_sessions, body_metrics), triggers, Row Level Security policies, and the avatars storage bucket.
 3. (Recommended) Under Authentication → Providers → Email, disable Confirm email for instant sign-up during development.
+4. From flexify/, deploy the function behind Delete Account: npx supabase@latest login, then npx supabase@latest functions deploy delete-account --use-api --remote=your-project-ref. It needs no extra secrets.
 3. Configure Environment Variables
 Create a .env file inside flexify/ (copy flexify/.env.example):
 EXPO_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
