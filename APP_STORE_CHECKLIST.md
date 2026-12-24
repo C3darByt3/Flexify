@@ -1,8 +1,30 @@
 # App Store checklist
 
 What Flexify needs before it can be submitted to Apple, split into tasks that
-can each be done in a separate session. Findings were checked against
-`application/prerelease` on 2026-12-23, after the Expo SDK 58 upgrade.
+can each be done in a separate session. Last updated 2026-12-24.
+
+## Status
+
+| Task | State |
+|---|---|
+| 1. Account deletion and photos | Merged (#34) and live on Supabase. Owner test left |
+| 2. Password reset | Not started |
+| 3. App config | Not started |
+| 4. Privacy, support and health | Merged (#35). Website not switched on yet |
+| 5. Exercise data licence | **Blocks launch.** Needs a paid plan or another source |
+| 6. Final checks | Not started, do last |
+
+Tasks 1 and 4 are in `application/prerelease` but not yet in `main`.
+
+**Owner, to do now:**
+
+- [ ] Turn on GitHub Pages: Settings > Pages > Deploy from a branch >
+      `application/prerelease`, folder `/docs`. The app's privacy and support
+      links don't work until then
+- [ ] Open both pages and send a test email to the contact address
+- [ ] Delete a throwaway account in the app, never a real one, and check that
+      the user and their photo are gone from Supabase
+- [ ] Choose where exercise data will come from (task 5)
 
 ## How to use this file
 
@@ -13,8 +35,8 @@ can each be done in a separate session. Findings were checked against
 - When a task is finished, tick its boxes and add a line under "Notes" with
   anything the next session needs to know.
 
-**Order:** finish 1 before 4 (both edit the Profile screen). 2 and 3 can run
-alongside 1. Settle the question in 5 early. Do 6 last.
+**Order:** settle 5 first, because it affects cost, the app's code and the
+privacy policy. 2 and 3 can be done at any time. Do 6 last.
 
 ## Project facts
 
@@ -59,7 +81,8 @@ delete it in the app.
       `flexify/src/hooks/queries/useProfile.ts`
 - [x] Remove a user's old photo when they upload a new one
 
-**Owner:** deploy the function and re-run `init_database.sql` in Supabase.
+**Owner:** the function and photo rules are live. Test a real deletion with a
+throwaway account.
 
 ### 2. Password reset
 
@@ -108,22 +131,26 @@ the bundle ID and the name "Flexify" are available.
 - [x] Add a short "not medical advice" note, and say that estimated 1RM is an
       estimate (Epley formula, in `flexify/src/utils/analytics.ts`)
 
-**Owner:** review the text, choose a contact email, and host both pages at
-public URLs.
+**Owner:** the text and contact email are approved. Turn on GitHub Pages.
 
 ### 5. Exercise data licence
 
-The app loads exercises and GIFs from `oss.exercisedb.dev`
-(`flexify/src/services/exerciseDbApi.ts`). Search results say this free version
-is for **non-commercial use only, with attribution**. That is not confirmed:
-its docs page couldn't be opened. Apple guideline 5.2.2 requires permission
-under a third-party service's terms.
+The app loads exercises and GIFs from the free ExerciseDB API, made by AscendAPI
+(`flexify/src/services/exerciseDbApi.ts`). Its terms allow non-commercial apps
+only and require credit. Apple guideline 5.2.2 requires permission under a
+third-party service's terms.
 
-- [ ] **Owner to decide:** will Flexify ever make money (paid, subscriptions or
-      ads)?
-- [ ] Read the terms at <https://oss.exercisedb.dev/docs>
-- [ ] If it stays free: add attribution and get written permission
-- [ ] If it will make money: move to a licensed or different source
+- [x] **Owner decided (2026-12-24):** Flexify may make money
+- [x] Read the terms at <https://oss.exercisedb.dev/docs>
+- [x] Credit AscendAPI (Profile screen, "Help & About")
+- [ ] Compare AscendAPI's paid plan with other sources: price, commercial
+      licence, animations, and whether data may be stored
+- [ ] **Owner to choose** a plan or source
+- [ ] Switch the app to it. If it needs a secret key, call it from a Supabase
+      Edge Function, because anything in the app can be read by users
+- [ ] Handle saved routines: the `exercises` table stores GIF links and
+      instructions from the free API
+- [ ] Update the credit and `docs/privacy.html` if the provider changes
 
 ### 6. Final checks
 
@@ -133,6 +160,10 @@ under a third-party service's terms.
 - [ ] Run `npx expo install --check` and `npx expo-doctor`
 - [ ] Add VoiceOver labels. There are none, and icon-only buttons need them most
 - [ ] Test on a real iPhone through TestFlight, and in an iPad simulator
+- [ ] Convert saved numbers when switching between lbs and kg, or decide not to.
+      Today only the label changes, and the support page says so
+- [ ] Consider turning on leaked password protection in Supabase, the only
+      warning in its security check on 2026-12-23
 - [ ] Write the App Review notes: why an account is needed (cloud sync), plus a
       working demo login
 
@@ -144,8 +175,9 @@ account in App Store Connect.
 ### Task 1 (2026-12-23)
 
 - The `delete-account` function and the new photo rules went live on the
-  Supabase project on 2026-12-23. **Owner, still to do:** delete a throwaway
-  account from the app to test the whole flow.
+  Supabase project on 2026-12-23. Unsigned requests are refused correctly.
+- Merging doesn't deploy the function. After changing it, deploy it again with
+  the command in `README.md`.
 - Tested with a stand-in Supabase server, a local Postgres and the web build.
   Not tested: a real deletion on the live project, or an iPhone.
 - On a real iPhone, check that the confirmation box closes properly when
@@ -162,20 +194,13 @@ account in App Store Connect.
 
 ### Task 4 (2026-12-23)
 
-- The website is in `docs/`: home, privacy policy and support. **Owner, still to
-  do:** turn on GitHub Pages (Settings > Pages > Deploy from a branch, folder
-  `/docs`). The app's links don't work until then.
+- The website is in `docs/`: home, privacy policy and support. GitHub
+  Pages serves it from the branch chosen in Settings, so switch that to `main`
+  once this work is released there.
 - If the web address changes, edit `flexify/src/constants/links.ts`. If the
   contact email changes, replace it in every page in `docs/`.
 - Update `docs/privacy.html` and its date whenever the app collects or sends
   something new, such as analytics.
-- For task 5: the exercise API's terms (<https://oss.exercisedb.dev/docs>) allow
-  non-commercial apps only and require credit to AscendAPI. The Profile screen
-  now shows that credit. A paid app needs a paid plan or another source.
-  Owner's answer (2026-12-24): Flexify may make money, so plan for one of those
-  before launch.
-- Found, not fixed: switching between lbs and kg changes the label but doesn't
-  convert saved numbers. The support page says so.
 
 ## References
 
