@@ -28,9 +28,13 @@ Tasks 1 and 4 are in `application/prerelease` but not yet in `main`.
 
 ## How to use this file
 
+- `application/prerelease` is the safety branch. All work lands there first.
+  `main` holds only what is ready to release.
 - One task per session, on its own branch from `application/prerelease`, with a
-  pull request back into `application/prerelease`. Don't push to `main`
-  directly: its rules require a pull request.
+  pull request back into it.
+- Move work to `main` in batches, through a pull request from
+  `application/prerelease`, after testing it in a real build and with the
+  owner's go-ahead. Never push to `main` directly.
 - Show the owner the design and get approval before changing code.
 - When a task is finished, tick its boxes and add a line under "Notes" with
   anything the next session needs to know.
