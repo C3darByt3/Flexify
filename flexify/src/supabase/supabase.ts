@@ -92,4 +92,21 @@ const supabaseClient = createClient(supabaseUrl, supabaseKey, {
   },
 });
 
+/**
+ * A separate client whose session lives only in memory.
+ *
+ * Password reset uses it because checking a reset code signs the user in. Doing
+ * that here keeps the app's own client, and so AuthProvider, signed out until
+ * the new password is saved. Closing the app forgets the session.
+ */
+export const createMemoryOnlyClient = () =>
+  createClient(supabaseUrl, supabaseKey, {
+    auth: {
+      storageKey: "flexify-password-reset",
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  });
+
 export default supabaseClient;
