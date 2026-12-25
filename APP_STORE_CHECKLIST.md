@@ -8,7 +8,7 @@ can each be done in a separate session. Last updated 2026-12-25.
 | Task | State |
 |---|---|
 | 1. Account deletion and photos | Merged (#34) and live on Supabase. Owner test left |
-| 2. Password reset | Built. Owner setup and a real email test left |
+| 2. Password reset | Built (#38). Works with a real email. Real iPhone test left |
 | 3. App config | Not started |
 | 4. Privacy, support and health | Merged (#35). Website not switched on yet |
 | 5. Exercise data licence | Fine for a free launch. **Blocks charging money** |
@@ -24,7 +24,6 @@ Tasks 1 and 4 are in `application/prerelease` but not yet in `main`.
 - [ ] Open both pages and send a test email to the contact address
 - [ ] Delete a throwaway account in the app, never a real one, and check that
       the user and their photo are gone from Supabase
-- [ ] Finish the email setup and test a real password reset (task 2)
 - [ ] Get AscendAPI's written OK for a free App Store app (task 5)
 
 ## How to use this file
@@ -105,10 +104,10 @@ instead of a link, so no `redirectTo` or allowed redirect is needed.
 
 - [x] Verify `mail.flexifyapp.com` in Resend
 - [x] Templates > Reset password: show `{{ .Token }}`, with no link
-- [ ] SMTP Settings: turn on custom SMTP with host `smtp.resend.com`, port `465`,
+- [x] SMTP Settings: turn on custom SMTP with host `smtp.resend.com`, port `465`,
       username `resend`, sender `no-reply@mail.flexifyapp.com`, and a Resend key
       with sending access only as the password. Never put the key in this repo
-- [ ] Test it with a throwaway account: sign up, sign out, reset the password,
+- [x] Test it with a throwaway account: sign up, sign out, reset the password,
       then sign in with the new one
 
 ### 3. App config
@@ -250,8 +249,9 @@ account in App Store Connect.
 - After a reset, the app asks Supabase to sign out the user's other devices.
 - Keep Supabase's "require current password" setting off, or test a reset after
   turning it on: someone resetting doesn't know their current password.
-- Tested with unit tests and the web build against a stand-in Supabase server.
-  Not tested: a real email, the live project, or an iPhone. On an iPhone, check
+- Tested with unit tests, the web build against a stand-in Supabase server, and
+  by the owner in the iOS simulator with a real email and the live project.
+  Not tested: a real iPhone. There, check
   that the keyboard offers the code from Mail and offers to save the password.
 - `docs/privacy.html` now lists Resend. Sign-up emails use the same sender.
 
