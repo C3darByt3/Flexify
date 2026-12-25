@@ -1,14 +1,14 @@
 # App Store checklist
 
 What Flexify needs before it can be submitted to Apple, split into tasks that
-can each be done in a separate session. Last updated 2026-12-24.
+can each be done in a separate session. Last updated 2026-12-25.
 
 ## Status
 
 | Task | State |
 |---|---|
 | 1. Account deletion and photos | Merged (#34) and live on Supabase. Owner test left |
-| 2. Password reset | Not started |
+| 2. Password reset | Built. Owner setup and a real email test left |
 | 3. App config | Not started |
 | 4. Privacy, support and health | Merged (#35). Website not switched on yet |
 | 5. Exercise data licence | Fine for a free launch. **Blocks charging money** |
@@ -24,6 +24,7 @@ Tasks 1 and 4 are in `application/prerelease` but not yet in `main`.
 - [ ] Open both pages and send a test email to the contact address
 - [ ] Delete a throwaway account in the app, never a real one, and check that
       the user and their photo are gone from Supabase
+- [ ] Finish the email setup and test a real password reset (task 2)
 - [ ] Get AscendAPI's written OK for a free App Store app (task 5)
 
 ## How to use this file
@@ -39,7 +40,7 @@ Tasks 1 and 4 are in `application/prerelease` but not yet in `main`.
 - When a task is finished, tick its boxes and add a line under "Notes" with
   anything the next session needs to know.
 
-**Order:** 2, then 3, then 6. Task 5's second part waits until Flexify is about
+**Order:** 3, then 6. Task 5's second part waits until Flexify is about
 to make money.
 
 ## Project facts
@@ -50,7 +51,7 @@ to make money.
   `flexify/src/supabase/supabase.ts`. See `flexify/.env.example`. They are
   readable in the shipped app, so never put a `service_role` key there.
 - Sign-in is email and password only, so Sign in with Apple isn't required.
-- Tests cover account deletion and photo cleanup only. `npm test` runs in watch
+- Tests cover account deletion, photo cleanup and password reset only. `npm test` runs in watch
   mode; use `npx jest --ci` in scripts.
 - Checks to run from `flexify/`: `npx tsc --noEmit` and
   `npx expo export --platform ios`. Both passed on 2026-12-23. No native iOS
@@ -90,17 +91,25 @@ throwaway account.
 
 ### 2. Password reset
 
-`flexify/src/app/auth/sign-in.tsx` sends the reset email without a redirect
-link, and no screen lets the user set a new password.
+The user types a code from the email into the app. The owner approved this
+instead of a link, so no `redirectTo` or allowed redirect is needed.
 
-- [ ] Add a "set new password" screen under `flexify/src/app/auth/`
-- [ ] Pass a `redirectTo` deep link (the app's scheme is `flexify`)
-- [ ] Handle the link when the app is closed and when it's already open
-      (`detectSessionInUrl` is off, so the app must read the link itself)
-- [ ] Handle expired and already used links
+- [x] Add a "set new password" screen: `flexify/src/app/auth/reset-password.tsx`
+- [x] Email a code instead of a link, so it works from any device and email
+      scanners can't use it up
+- [x] Handle the app being closed or already open part-way through
+- [x] Handle wrong, expired and already used codes
+- [x] Keep the user out of the main app until the new password is saved
 
-**Owner:** add the redirect link to Supabase's allowed list, and set up a
-production email sender (SMTP).
+**Owner**, in the Supabase dashboard under Authentication > Emails:
+
+- [x] Verify `mail.flexifyapp.com` in Resend
+- [x] Templates > Reset password: show `{{ .Token }}`, with no link
+- [ ] SMTP Settings: turn on custom SMTP with host `smtp.resend.com`, port `465`,
+      username `resend`, sender `no-reply@mail.flexifyapp.com`, and a Resend key
+      with sending access only as the password. Never put the key in this repo
+- [ ] Test it with a throwaway account: sign up, sign out, reset the password,
+      then sign in with the new one
 
 ### 3. App config
 
@@ -224,6 +233,27 @@ account in App Store Connect.
   contact email changes, replace it in every page in `docs/`.
 - Update `docs/privacy.html` and its date whenever the app collects or sends
   something new, such as analytics.
+
+### Task 2 (2026-12-25)
+
+- Checking a reset code signs the user in, so `PasswordReset` in
+  `flexify/src/services/passwordReset.ts` does it on a separate Supabase client
+  that keeps its session in memory. The app's own client gets a session only
+  once the new password is saved. Don't move this onto the main client.
+- Closing the app after entering a code means asking for a new one. Before that,
+  "I already have a code" carries on.
+- The app shows the same message whether or not an address has an account, so a
+  failed send also looks like "sent". If codes don't arrive, check Resend's log
+  and Supabase's Auth logs.
+- Keep `{{ .ConfirmationURL }}` out of the reset email. The link and the code are
+  the same one-time token, so a scanner opening the link uses up the code.
+- After a reset, the app asks Supabase to sign out the user's other devices.
+- Keep Supabase's "require current password" setting off, or test a reset after
+  turning it on: someone resetting doesn't know their current password.
+- Tested with unit tests and the web build against a stand-in Supabase server.
+  Not tested: a real email, the live project, or an iPhone. On an iPhone, check
+  that the keyboard offers the code from Mail and offers to save the password.
+- `docs/privacy.html` now lists Resend. Sign-up emails use the same sender.
 
 ## References
 

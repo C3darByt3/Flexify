@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { z } from "zod";
@@ -22,10 +22,6 @@ export default function SignInScreen() {
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-
-  const [resetOpen, setResetOpen] = useState(false);
-  const [resetEmail, setResetEmail] = useState("");
-  const [resetLoading, setResetLoading] = useState(false);
 
   const handleSignIn = async () => {
     setServerError(null);
@@ -54,26 +50,6 @@ export default function SignInScreen() {
       setServerError(e?.message || "Unable to connect. Check your internet connection.");
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handlePasswordReset = async () => {
-    const trimmed = resetEmail.trim();
-    if (!trimmed || !trimmed.includes("@")) {
-      showToast("Enter a valid email address.", "error");
-      return;
-    }
-    setResetLoading(true);
-    try {
-      const { error } = await supabaseClient.auth.resetPasswordForEmail(trimmed);
-      if (error) {
-        showToast(error.message, "error");
-      } else {
-        showToast("Password reset link sent to your email.", "success");
-        setResetOpen(false);
-      }
-    } finally {
-      setResetLoading(false);
     }
   };
 
@@ -119,10 +95,9 @@ export default function SignInScreen() {
         />
 
         <Pressable
-          onPress={() => {
-            setResetEmail(email);
-            setResetOpen(true);
-          }}
+          onPress={() =>
+            router.push({ pathname: "/auth/reset-password", params: { email: email.trim() } })
+          }
           style={styles.forgotLink}
         >
           <Text style={[typography.caption, { color: colors.primary }]}>Forgot password?</Text>
@@ -150,48 +125,6 @@ export default function SignInScreen() {
           <Text style={{ color: colors.primary, fontWeight: "700" }}>Create Account</Text>
         </Pressable>
       </View>
-
-      <Modal visible={resetOpen} transparent animationType="fade" onRequestClose={() => setResetOpen(false)}>
-        <Pressable
-          style={[styles.backdrop, { backgroundColor: colors.overlay }]}
-          onPress={() => setResetOpen(false)}
-        >
-          <Pressable
-            onPress={(e) => e.stopPropagation()}
-            style={[
-              styles.modalBox,
-              { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.xl },
-            ]}
-          >
-            <Text style={[typography.h2, { color: colors.text }]}>Reset Password</Text>
-            <Text style={[typography.bodySmall, { color: colors.textSecondary }]}>
-              Enter the email linked to your account and we&apos;ll send a reset link.
-            </Text>
-            <Input
-              label="Email"
-              placeholder="you@example.com"
-              value={resetEmail}
-              onChangeText={setResetEmail}
-              autoCapitalize="none"
-              keyboardType="email-address"
-            />
-            <View style={styles.modalActions}>
-              <Button
-                title="Cancel"
-                variant="outline"
-                onPress={() => setResetOpen(false)}
-                style={{ flex: 1 }}
-              />
-              <Button
-                title="Send Link"
-                loading={resetLoading}
-                onPress={handlePasswordReset}
-                style={{ flex: 1 }}
-              />
-            </View>
-          </Pressable>
-        </Pressable>
-      </Modal>
     </Screen>
   );
 }
@@ -236,22 +169,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     marginTop: 8,
-  },
-  backdrop: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 24,
-  },
-  modalBox: {
-    width: "100%",
-    maxWidth: 380,
-    borderWidth: 1,
-    padding: 22,
-    gap: 14,
-  },
-  modalActions: {
-    flexDirection: "row",
-    gap: 10,
   },
 });
