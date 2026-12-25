@@ -10,18 +10,17 @@ can each be done in a separate session. Last updated 2026-12-25.
 | 1. Account deletion and photos | Merged (#34) and live on Supabase. Owner test left |
 | 2. Password reset | Built (#38). Works with a real email. Real iPhone test left |
 | 3. App config | Not started |
-| 4. Privacy, support and health | Merged (#35). Website not switched on yet |
+| 4. Privacy, support and health | Merged (#35). Website is on flexifyapp.com |
 | 5. Exercise data licence | Fine for a free launch. **Blocks charging money** |
 | 6. Final checks | Not started, do last |
 
-Tasks 1 and 4 are in `application/prerelease` but not yet in `main`.
+Tasks 1, 2 and 4 are in `application/prerelease` but not yet in `main`.
 
 **Owner, to do now:**
 
-- [ ] Turn on GitHub Pages: Settings > Pages > Deploy from a branch >
-      `application/prerelease`, folder `/docs`. The app's privacy and support
-      links don't work until then
-- [ ] Open both pages and send a test email to the contact address
+- [ ] In Settings > Pages, tick Enforce HTTPS once GitHub offers it
+- [ ] Open <https://flexifyapp.com/privacy> and <https://flexifyapp.com/support>,
+      and send a test email to the contact address
 - [ ] Delete a throwaway account in the app, never a real one, and check that
       the user and their photo are gone from Supabase
 - [ ] Get AscendAPI's written OK for a free App Store app (task 5)
@@ -143,7 +142,7 @@ the bundle ID and the name "Flexify" are available.
 - [x] Add a short "not medical advice" note, and say that estimated 1RM is an
       estimate (Epley formula, in `flexify/src/utils/analytics.ts`)
 
-**Owner:** the text and contact email are approved. Turn on GitHub Pages.
+**Owner:** the text and contact email are approved, and GitHub Pages is on.
 
 ### 5. Exercise data licence
 
@@ -228,6 +227,9 @@ account in App Store Connect.
 - The website is in `docs/`: home, privacy policy and support. GitHub
   Pages serves it from the branch chosen in Settings, so switch that to `main`
   once this work is released there.
+- The address is `flexifyapp.com`, set by `docs/CNAME`, so keep that file. Its
+  Cloudflare records must stay on "DNS only": with the proxy on, GitHub rejects
+  the domain. The `mail` records there are for sending email (task 2).
 - If the web address changes, edit `flexify/src/constants/links.ts`. If the
   contact email changes, replace it in every page in `docs/`.
 - Update `docs/privacy.html` and its date whenever the app collects or sends
