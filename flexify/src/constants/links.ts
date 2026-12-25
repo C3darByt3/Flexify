@@ -1,5 +1,5 @@
 /** The site in /docs, served by GitHub Pages. Change this if the domain changes. */
-const SITE_URL = "https://c3darbyt3.github.io/Flexify";
+const SITE_URL = "https://flexifyapp.com";
 
 export const PRIVACY_URL = `${SITE_URL}/privacy`;
 export const SUPPORT_URL = `${SITE_URL}/support`;
