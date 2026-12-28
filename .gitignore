@@ -108,3 +108,13 @@ frontend/apps/native/ios/Podfile.lock
 frontend/apps/native/ios/Podfile.lock
 frontend/apps/native/android/app/src/main/AndroidManifest.xml
 frontend/apps/native/ios/native.xcodeproj/project.pbxproj
+
+# Google Play service account keys, signing keys and EAS credentials.
+# This repo is public: never commit these. Upload the key to EAS instead.
+# The long pattern is the name Google gives a downloaded key.
+*[sS]ervice*[aA]ccount*.json
+*-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].json
+pc-api-*.json
+*[pP]lay*[kK]ey*.json
+credentials.json
+*.keystore
