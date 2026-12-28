@@ -1,7 +1,7 @@
 # App Store checklist
 
-What Flexify needs before it can be submitted to Apple, split into tasks that
-can each be done in a separate session. Last updated 2026-12-25.
+What Flexify needs before it can be submitted to Apple and Google, split into
+tasks that can each be done in a separate session. Last updated 2026-12-28.
 
 ## Status
 
@@ -11,19 +11,22 @@ can each be done in a separate session. Last updated 2026-12-25.
 | 2. Password reset | Built (#38). Works with a real email. Real iPhone test left |
 | 3. App config | Not started |
 | 4. Privacy, support and health | Merged (#35). Website is on flexifyapp.com |
-| 5. Exercise data licence | Fine for a free launch. **Blocks charging money** |
+| 5. Exercise data licence | Free launch only. AscendAPI's OK undecided. **Blocks charging money** |
 | 6. Final checks | Not started, do last |
+| 7. Google Play | Not started. Find testers early |
 
 Tasks 1, 2 and 4 are in `application/prerelease` but not yet in `main`.
 
 **Owner, to do now:**
 
-- [ ] In Settings > Pages, tick Enforce HTTPS once GitHub offers it
+- [x] In Settings > Pages, tick Enforce HTTPS (owner confirmed 2026-12-28)
 - [ ] Open <https://flexifyapp.com/privacy> and <https://flexifyapp.com/support>,
       and send a test email to the contact address
 - [ ] Delete a throwaway account in the app, never a real one, and check that
       the user and their photo are gone from Supabase
-- [ ] Get AscendAPI's written OK for a free App Store app (task 5)
+- [ ] Maybe: ask AscendAPI for a written OK for a free app (task 5)
+- [ ] In the repo's GitHub security settings, turn on secret scanning and push
+      protection. Both were off on 2026-12-28, and the repo is public
 
 ## How to use this file
 
@@ -38,13 +41,17 @@ Tasks 1, 2 and 4 are in `application/prerelease` but not yet in `main`.
 - When a task is finished, tick its boxes and add a line under "Notes" with
   anything the next session needs to know.
 
-**Order:** 3, then 6. Task 5's second part waits until Flexify is about
-to make money.
+**Order:** 3, then task 5's two fixes, then 7, then 6. Find task 7's testers
+early, because Google can require a 14-day test. Task 5's second part waits until
+Flexify is about to make money.
 
 ## Project facts
 
 - The app is in `flexify/`: Expo SDK 58, React Native 0.88, Expo Router,
-  TypeScript, Supabase. iOS bundle ID: `com.ascentia.flexify`.
+  TypeScript, Supabase. iOS bundle ID and Android package:
+  `com.ascentia.flexify`.
+- The repo is public. Never commit the Google Play service account key (a JSON
+  file), signing keys or `.env`. See the note on the Android key below.
 - Env values are read as `process.env.EXPO_PUBLIC_*` in
   `flexify/src/supabase/supabase.ts`. See `flexify/.env.example`. They are
   readable in the shipped app, so never put a `service_role` key there.
@@ -52,8 +59,9 @@ to make money.
 - Tests cover account deletion, photo cleanup and password reset only. `npm test` runs in watch
   mode; use `npx jest --ci` in scripts.
 - Checks to run from `flexify/`: `npx tsc --noEmit` and
-  `npx expo export --platform ios`. Both passed on 2026-12-23. No native iOS
-  build or device test has been done on SDK 58.
+  `npx expo export --platform ios`. Both passed on 2026-12-23. `tsc` and all 45
+  tests passed again on 2026-12-28. No native build or device test has been done
+  on SDK 58, except the owner's iOS simulator test in task 2.
 
 ## Already done
 
@@ -114,11 +122,15 @@ instead of a link, so no `redirectTo` or allowed redirect is needed.
 Mostly `flexify/app.json`.
 
 - [ ] Replace the splash image: `assets/splash.png` is Expo's placeholder
-- [ ] Replace the Android adaptive icon if it's also a placeholder
+- [ ] Replace the Android adaptive icon: `assets/adaptive-icon.png` is also
+      Expo's placeholder
 - [ ] Remove unused camera, microphone and Face ID permissions, which come from
-      the `expo-image-picker` and `expo-secure-store` plugin defaults
+      the `expo-image-picker` and `expo-secure-store` plugin defaults. On Android
+      this includes `RECORD_AUDIO`. Also check whether `SYSTEM_ALERT_WINDOW` and
+      the storage permissions are needed
 - [ ] Check that a production build doesn't include the local network
-      permission added by `expo-dev-client`
+      permission added by `expo-dev-client`. Its plugin has a build step that
+      removes it from release builds, so this should only need confirming
 - [ ] Set `supportsTablet` to `false` for v1 (proposed, owner to confirm). The
       app must still work when run on an iPad
 - [ ] Change the display name from `flexify` to `Flexify`
@@ -127,7 +139,9 @@ Mostly `flexify/app.json`.
       applies
 - [ ] Add the app's privacy manifest (`ios.privacyManifests`)
 - [ ] Add `eas.json` with development, preview and production profiles, build
-      number handling, and the `EXPO_PUBLIC_*` values
+      number handling, and the `EXPO_PUBLIC_*` values. The unmerged
+      `release/finalization-v1.0` branch has a basic one to start from, without
+      the `EXPO_PUBLIC_*` values
 
 **Owner:** Apple Developer Program membership, an Expo account, and confirming
 the bundle ID and the name "Flexify" are available.
@@ -159,9 +173,15 @@ Before the free launch:
 
 - [x] Read the terms at <https://oss.exercisedb.dev/docs>
 - [x] Credit AscendAPI (Profile screen, "Help & About")
-- [ ] **Owner:** get written confirmation from support@ascendapi.com that a free
-      App Store app is allowed, and keep it in case Apple asks
-- [ ] Check that exercise search copes when the API's strict rate limits are hit
+- [ ] **Owner, undecided (2026-12-28):** maybe ask support@ascendapi.com to
+      confirm in writing that a free app is allowed. Without it, there is no
+      written permission to show if Apple asks under guideline 5.2.2
+- [ ] Fix the split generator when the API fails or its rate limit is hit. It
+      hides the error, so it can save empty routines
+      (`generateSplitDrafts` in `flexify/src/services/splitGenerator.ts`)
+- [ ] Change the exercise search error. It has a Retry button, but blames the
+      user's internet connection even when the rate limit is the cause
+      (`flexify/src/app/(app)/user/modal.tsx`)
 
 Before making any money:
 
@@ -184,23 +204,59 @@ Before making any money:
 
 ### 6. Final checks
 
-- [ ] Review dependency warnings. `npm audit` listed 29 (7 high, 22 moderate).
+- [ ] Review dependency warnings. `npm audit` listed 30 (8 high, 22 moderate)
+      on 2026-12-28.
       Most are in Jest and build tools; `zod` is a direct dependency used in
       the app. Don't run `npm audit fix --force`, which can break Expo versions
-- [ ] Run `npx expo install --check` and `npx expo-doctor`
-- [ ] Add VoiceOver labels. There are none, and icon-only buttons need them most
+- [ ] Run `npx expo install --check` and `npx expo-doctor` somewhere that can
+      reach Expo's servers. On 2026-12-28 the first couldn't run and the second
+      passed 18 of 20, with the other 2 blocked by the network
+- [ ] Add VoiceOver and TalkBack labels. Only the reset password screen and text
+      links have any, and icon-only buttons need them most
 - [ ] Test on a real iPhone through TestFlight, and in an iPad simulator
 - [ ] Convert saved numbers when switching between lbs and kg, or decide not to.
       Today only the label changes, and the support page says so
-- [ ] Consider turning on leaked password protection in Supabase, the only
-      warning in its security check on 2026-12-23
+- [ ] Consider turning on leaked password protection in Supabase, still the only
+      warning in its security check on 2026-12-28
 - [ ] Write the App Review notes: why an account is needed (cloud sync), plus a
       working demo login
 
 **Owner:** screenshots, description, age rating, privacy answers and demo
 account in App Store Connect.
 
+### 7. Google Play
+
+Needs task 3's icon, permissions and `eas.json` first.
+
+- [ ] Add a page to `docs/` for deleting an account without the app, and link it
+      in Play Console. Google requires a web link as well as the in-app option.
+      The support page mostly explains the in-app route
+- [ ] Make a production build (`.aab`) and send it to internal testing
+- [ ] Test on a real Android phone: sign-up, password reset, photo upload,
+      account deletion and the back gesture
+
+**Owner:**
+
+- [ ] Set up a Google Play developer account. A personal account created after
+      13 November 2023 needs a closed test with at least 12 testers opted in for
+      14 days in a row before release
+- [ ] Upload the service account key to EAS, and keep the file outside this repo
+- [ ] Fill in the Data safety form, content rating, store listing and screenshots
+
+Already fine: the app targets Android API 36, which Google has required since
+31 August 2026.
+
 ## Notes
+
+### Android key check (2026-12-28)
+
+- No Google service account key or other private key was found in any version of
+  any file, across all 12 branches and all 39 pull requests. The repo's one fork
+  wasn't checked.
+- `.gitignore` now blocks Google keys, signing keys and EAS `credentials.json`.
+  It matches common names only, so check `git status` before committing.
+- If a key is ever committed, delete it in Google Cloud and make a new one.
+  Removing the file isn't enough, because the repo is public.
 
 ### Task 1 (2026-12-23)
 
@@ -261,3 +317,7 @@ account in App Store Connect.
 
 - [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/)
 - [Apple's upcoming requirements](https://developer.apple.com/news/upcoming-requirements/)
+- [Google Play testing requirements](https://support.google.com/googleplay/android-developer/answer/14151465)
+- [Google Play account deletion](https://support.google.com/googleplay/android-developer/answer/13327111)
+- [Google Play target API level](https://support.google.com/googleplay/android-developer/answer/11926878)
+- [Submitting to Google Play with EAS](https://docs.expo.dev/submit/android/)
