@@ -53,7 +53,7 @@ Flexify is about to make money.
 - The repo is public. Never commit the Google Play service account key (a JSON
   file), signing keys or `.env`. See the note on the Android key below.
 - Env values are read as `process.env.EXPO_PUBLIC_*` in
-  `flexify/src/supabase/supabase.ts`. See `flexify/.env.example`. They are
+  `flexify/src/supabase/supabase.ts`. See `flexify/.env`. They are
   readable in the shipped app, so never put a `service_role` key there.
 - Sign-in is email and password only, so Sign in with Apple isn't required.
 - Tests cover account deletion, photo cleanup and password reset only. `npm test` runs in watch
