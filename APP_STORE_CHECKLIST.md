@@ -46,7 +46,7 @@ to make money.
 - The app is in `flexify/`: Expo SDK 58, React Native 0.88, Expo Router,
   TypeScript, Supabase. iOS bundle ID: `com.ascentia.flexify`.
 - Env values are read as `process.env.EXPO_PUBLIC_*` in
-  `flexify/src/supabase/supabase.ts`. See `flexify/.env.example`. They are
+  `flexify/src/supabase/supabase.ts`. See `flexify/.env`. They are
   readable in the shipped app, so never put a `service_role` key there.
 - Sign-in is email and password only, so Sign in with Apple isn't required.
 - Tests cover account deletion, photo cleanup and password reset only. `npm test` runs in watch
